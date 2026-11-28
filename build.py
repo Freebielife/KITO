@@ -1,20 +1,41 @@
-"""Build the phone-ready single file, including a snapshot and all presentation assets."""
+"""Bundle a configured, independent observatory into one HTML file."""
 import base64
 import json
 from pathlib import Path
+from scripts.icon_pack import embedded_script
+from scripts.project_runtime import publish_html, embedded_snapshot
 
-root = Path(__file__).resolve().parent
-data = root / "data/snapshot.json"
-snapshot = json.loads(data.read_text()) if data.exists() else {"schema": 1}
-template = (root / "web/page.html").read_text()
-atlas = json.loads((root / "web/approved-brand-atlas.json").read_text())
-template = template.replace("/*BRAND_ATLAS*/", "window.KITO_BRAND_ATLAS=" + json.dumps(atlas, separators=(",", ":")) + ";")
-for token, filename in (("/*LOADER*/", "snapshot-loader.js"), ("/*MARKET_CAP*/", "market-cap.js"), ("/*STYLE*/", "style.css"), ("/*APP*/", "app.js"), ("<!--CAT-->", "cat-orbit.svg")):
-    template = template.replace(token, (root / "web" / filename).read_text())
-art = base64.b64encode((root / "web/ornaments.svg").read_bytes()).decode("ascii")
-template = template.replace("__PRINT_TILE__", "data:image/svg+xml;base64," + art)
-for key in ("staking", "vnuk", "joystick", "phoenix", "blue", "arni"):
-    icon = base64.b64encode((root / "web" / f"badge-{key}.webp").read_bytes()).decode("ascii")
-    template = template.replace(f"__BADGE_{key.upper()}__", "data:image/webp;base64," + icon)
-embedded = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
-(root / "index.html").write_text(template.replace("__SNAPSHOT__", embedded))
+ROOT = Path(__file__).resolve().parent
+WEB = ROOT / "web"
+template = (WEB / "page.html").read_text()
+for marker, filename in (
+    ("/*LOADER*/", "snapshot-loader.js"),
+    ("/*MARKET_CAP*/", "market-cap.js"),
+    ("/*STYLE*/", "style.css"),
+    ("/*APP*/", "app.js"),
+):
+    content = (WEB / filename).read_text()
+    if filename == "style.css":
+        content += "\n" + (WEB / "telegram-taste.css").read_text()
+    template = template.replace(marker, content)
+template = template.replace("/*ICONS*/", embedded_script())
+if (WEB / "project-logo.webp").exists():
+    art = "data:image/webp;base64," + base64.b64encode((WEB / "project-logo.webp").read_bytes()).decode("ascii")
+else:
+    raise ValueError("Official hero logo missing; restore it from metadata or project website")
+background = "data:image/svg+xml;base64," + base64.b64encode(
+    b'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">'
+    b'<rect width="120" height="120" fill="#090e18"/>'
+    b'<path d="M0 0L120 120M120 0L0 120" stroke="#25415a" stroke-opacity=".3"/>'
+    b'</svg>').decode("ascii")
+if (WEB / "project-background.webp").exists():
+    background = "data:image/webp;base64," + base64.b64encode(
+        (WEB / "project-background.webp").read_bytes()).decode("ascii")
+template = template.replace("__PROJECT_ART__", art).replace("__PROJECT_BG__", background)
+snapshot = json.loads((ROOT / "data/snapshot.json").read_text())
+payload = json.dumps(embedded_snapshot(snapshot), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+result = template.replace("__SNAPSHOT__", payload)
+if any(x in result for x in ("/*APP*/", "/*STYLE*/", "/*LOADER*/", "/*MARKET_CAP*/",
+                             "__PROJECT_ART__", "__PROJECT_BG__", "__BADGE_")):
+    raise ValueError("Unresolved template marker")
+publish_html(ROOT, result, snapshot)

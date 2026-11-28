@@ -1,30 +1,27 @@
-# KITO Observatory
+# Kito Observatory
 
 ## О проекте / токене
 
-KITO (Kito) — токен в сети TON с образом кота. В метаданных проекта он представлен как «cool cat on TON». Это самоописание проекта; конкретное назначение токена в доступном поле description не раскрыто.
+Kito , the most cool cat on $TON
 
-Контракт в TON: `EQCSLLVQ8qdhEqZUKaiKU7F6sVfnNPmQ4FsCpCo8olo795LP`.
+Самоописание из метаданных токена; заявления проекта не проверены независимо.
 
-Основа описания — метаданные указанного контракта. Проверено: **2026-11-22**.
-
-Источники:
+Источники (проверены 2026-11-28):
 
 - <https://tonapi.io/v2/jettons/EQCSLLVQ8qdhEqZUKaiKU7F6sVfnNPmQ4FsCpCo8olo795LP>
 
-Аналитика KITO на DeDust для **freebie.socool.ton**, на русском и английском. [Скачать index.html](https://raw.githubusercontent.com/Freebielife/KITO/main/index.html) и загрузить как корневой файл сайта в Resistance Tools.
+Generated from https://github.com/Freebielife/TON-Observatory-Template.
 
-Расписание GitHub Actions — каждые 30 минут (возможны задержки GitHub). Внешний планировщик подготовлен, но требует подключения: [настройка cron-job.org](docs/scheduler.md).
+Run python3 -m scripts.refresh_observatory; python3 build.py; python3 verify.py.
+Publish index.html in TON Sites only after independent on-chain verification.
+The live JSON preserves the verified full history; the bundled HTML retains a compact recent offline fallback. Live data, including the full verified history, loads from this repository.
+Only native TON swap pairs supported. Locks, staking and custom project NFT badges are configured through project.json and verified against TonAPI.
+Configure your GitHub workflow scheduler before launch.
 
-Открытая страница проверяет снимок каждые 5 минут и по кнопке «Обновить». При сбое повторяет запрос и использует резервный GitHub API; старые данные сохраняются с видимым предупреждением. Все стили, рисунки и скрипты встроены в HTML. Сеть нужна для новых данных. После изменения интерфейса загрузите новый `index.html` в Resistance Tools один раз.
+Foundation version: 1.3.0. Holders show 10, expandable to top 20.
+`project.json` is the per-project specification. Contract/pool/precision changes require regenerating from the factory; do not reuse another token's snapshot.
+Run `python3 build.py` for an atomic bundle and `build/report.json` size report.
+No external fonts, scripts or images are needed to render the saved page. Fresh data checks and manual wallet lookups require network access.
+Cloudflare dispatch registration and GitHub repository access remain separate deployment steps. No credentials go into HTML.
 
-График показывает оценочную капитализацию в TON: цена сделки TON/KITO × текущее общее предложение. Исторические точки пересчитываются по текущему предложению; это не подтверждённая капитализация свободного обращения.
-
-Исходники интерфейса находятся в `web/`. Сборка и проверка (Python 3.10+):
-
-```sh
-python3 collect.py
-python3 build.py
-python3 verify.py
-node --test tests/*.test.cjs
-```
+KITO-only features: original cat banner and ornamental background, verified .socool.ton ownership, legacy cross-token/JVault badges. See [scheduler](docs/scheduler.md).

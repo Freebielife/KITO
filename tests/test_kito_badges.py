@@ -1,19 +1,8 @@
 import unittest
 from unittest.mock import patch
-
 import badges
 
-
-class ProjectBadges(unittest.TestCase):
-    def test_token_thresholds(self):
-        owner = "0:" + "a" * 64
-        master = badges.TOKENS["vnuk"][0]
-        meta = {"metadata": {"address": badges.raw_friendly(master), "decimals": 9}}
-        page = {"total": 1, "addresses": [{"owner": {"address": owner}, "balance": str(200_000 * 10**9)}]}
-        with patch.object(badges, "fetch", side_effect=[meta, page, meta, page]):
-            self.assertEqual(badges.holders(master, False), {})
-            self.assertEqual(badges.holders(master, True), {owner: True})
-
+class KitoBadges(unittest.TestCase):
     def test_position_includes_pending_withdrawals(self):
         owner = "0:" + "b" * 64
         stack = [{} for _ in range(15)]

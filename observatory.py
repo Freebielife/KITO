@@ -1,19 +1,32 @@
-"""Verified wallet identities and transfers to the TON zero address."""
+"""Zero-address burns and identified TON accounts. No staking assumptions."""
 import base64
 import time
+import service_registry
 from urllib.parse import urlencode
-
 from assets import DOMAIN, MASTER, MASTER_RAW, fetch, raw_address, resolved_domain, token_amount
 from domains import DIGITS
-from badges import POOL_RAW, ZERO
+from badges import ZERO
 
 TONCENTER = "https://toncenter.com/api/v3"
-ROLES = {"dedust_vault": "DeDust Vault", "stonfi_router_v2": "STON.fi Router V2",
-         "stonfi_router_v1": "STON.fi Router V1", "dedust_pool": "DeDust Pool",
-         "stonfi_pool_v2": "STON.fi Pool V2", "stonfi_pool_v1": "STON.fi Pool V1"}
+ROLES = {"dedust_vault":"DeDust Vault","stonfi_router_v2":"STON.fi Router V2",
+         "stonfi_router_v1":"STON.fi Router V1","dedust_pool":"DeDust Pool",
+         "stonfi_pool_v2":"STON.fi Pool V2","stonfi_pool_v1":"STON.fi Pool V1"}
 RECOVERABLE = (OSError, ValueError, KeyError, RuntimeError)
 
-
+KNOWN_SERVICES = {'0:f8b8635d0786b77f9da660e65fd31d670a675dd4302facba692f46b571eb5360': 'Binance', '0:cf7ea235ed6f6517edce98026ef7618e9f6d81a1331d4e65ba718e2cd15f80ad': 'Bybit'}
+def role(wallet, account, registry=None):
+    if wallet in KNOWN_SERVICES:
+        return KNOWN_SERVICES[wallet]
+    custody = service_registry.lookup(wallet, registry)
+    if custody:
+        return custody
+    known = next((ROLES[i] for i in account.get("interfaces", []) if i in ROLES), None)
+    if known:
+        return known
+    # Generic contracts are not automatically a named service or human wallet.
+    if account.get("status") == "active" and account.get("is_wallet") is False:
+        return "unclassified_contract"
+    return None
 def hash_hex(value):
     result = base64.b64decode(value, validate=True)
     if len(result) != 32:
@@ -40,7 +53,7 @@ def to_zero(row):
                 and (transfer.get("recipient") or {}).get("address") == ZERO
                 and transfer["jetton"]["address"] == MASTER_RAW and int(transfer["amount"]) == amount):
             return {"kind": "burn", "method": "zero", "time": int(row["transaction_now"]),
-                    "tx": tx, "wallet": wallet, "name": None, "kito": token_amount(amount)}
+                    "tx": tx, "wallet": wallet, "name": None, "tokenAmount": token_amount(amount)}
     return None
 
 
@@ -84,21 +97,17 @@ def activation(wallet):
     return None
 
 
-def role(wallet, account):
-    if wallet == POOL_RAW:
-        return "JVault Staking Pool"
-    return next((ROLES[i] for i in account.get("interfaces", []) if i in ROLES), None)
-
-
 def identity(snapshot, now, budget=32, pace=1.05):
     previous = snapshot.get("identity", {}).get("byWallet", {})
-    holders = snapshot.get("holders", {}).get("holders", [])[:20]
+    holders = snapshot.get("holders", {}).get("holders", [])[:100]
     rows = snapshot.get("trades", {}).get("rows", [])[:50] + snapshot.get("burns", {}).get("rows", [])[:50] + snapshot.get("zeroBurns", {}).get("rows", [])[:50]
     visible = list(dict.fromkeys(r["wallet"] for r in holders[:5] + rows + holders[5:]))
-    top = {r["wallet"] for r in holders[:5]}
+    top = {r["wallet"] for r in holders[:30]}
     records = {w: dict(r) for w, r in previous.items()}
     for w in visible:
         records.setdefault(w, {})
+        if w in KNOWN_SERVICES:
+            records[w]["role"] = KNOWN_SERVICES[w]
     queue = sorted(visible, key=lambda w: (w not in top, records[w].get("checked", 0)))
     checks = 0
     for wallet in queue:
@@ -111,7 +120,7 @@ def identity(snapshot, now, budget=32, pace=1.05):
         try:
             account = fetch(f"/accounts/{wallet}", attempts=2)
             time.sleep(pace)
-            label = role(wallet, account) if wallet in top else record.get("role")
+            label = role(wallet, account, snapshot.get("serviceRegistry"))
             names = fetch(f"/accounts/{wallet}/dns/backresolve", attempts=2)["domains"] if account["is_wallet"] else []
             domain = None
             linked_digits = []
@@ -135,4 +144,3 @@ def identity(snapshot, now, budget=32, pace=1.05):
             print("Identity check:", wallet[:12], exc, flush=True)
         time.sleep(pace)
     return {"byWallet": records, "asOf": now}
-

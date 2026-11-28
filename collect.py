@@ -7,14 +7,18 @@ from decimal import Decimal
 from pathlib import Path
 
 import assets
+import service_registry
 import badges
 import domains
 import observatory
+import pools
 import trades
+import trade_history
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data" / "snapshot.json"
 YEAR = 366 * 86400
+PROJECT_DATA_INTERVAL = 86400
 
 
 def save(path, value):
@@ -35,7 +39,7 @@ def seller_ranks(section):
         totals = defaultdict(Decimal)
         for row in rows:
             if row["kind"] == "sell" and end - days * 86400 < row["time"] <= end:
-                totals[row["wallet"]] += Decimal(row["kito"])
+                totals[row["wallet"]] += Decimal(row["tokenAmount"])
         ordered = sorted(totals, key=lambda wallet: (-totals[wallet], wallet))
         previous[str(days)] = {wallet: rank for rank, wallet in enumerate(ordered[:20], 1)}
     return previous
@@ -43,9 +47,19 @@ def seller_ranks(section):
 
 def refresh():
     now = int(time.time())
-    snapshot = json.loads(DATA.read_text()) if DATA.exists() else {"schema": 1}
+    snapshot = json.loads(DATA.read_text()) if DATA.exists() else {"schema": 1, "token": assets.MASTER}
     errors = []
-    for key in ("trades", "burns", "holders"):
+    project_updated = False
+    for key, read in (("pools", pools.collect),):
+        if now - snapshot.get(key, {}).get("asOf", 0) >= PROJECT_DATA_INTERVAL:
+            try:
+                snapshot[key] = read(now)
+                project_updated = True
+            except Exception as error:
+                errors.append(key)
+                print(f"{key} FAILED: {error}", flush=True)
+    core_error_count = len(errors)
+    for key in ("holders", "burns", "trades"):
         try:
             old = snapshot.get(key, {})
             if key == "holders":
@@ -53,19 +67,14 @@ def refresh():
                 if not result.get("holders") or not result.get("totalSupply"):
                     raise ValueError("missing token balances")
                 section = {**result, "asOf": now}
-            else:
-                rows = old.get("rows", [])
+            elif key == "trades":
                 cutoff = now - YEAR
-                if key == "trades":
-                    cursor = dict(old.get("cursor", {}))
-                    rows, start = trades.collect(rows, cutoff, cursor)
-                else:
-                    start = 1
-                    start_at = max(1, old["asOf"] - 3600) if old.get("since") == 1 else 1
-                    rows, _ = assets.burns(rows, start_at)
-                section = {"rows": sorted((r for r in rows if key == "burns" or r["time"] >= cutoff), key=lambda r: (-r["time"], r["tx"])), "since": start, "asOf": now}
-                if key == "trades":
-                    section["cursor"] = cursor
+                previous = old if old.get("since", cutoff) <= cutoff else {}
+                section = trades.collect(previous, cutoff, now)
+            else:
+                start_at = max(1, old["asOf"] - 3600) if old.get("since") == 1 else 1
+                rows, _ = assets.burns(old.get("rows", []), start_at)
+                section = {"rows": rows, "since": 1, "asOf": now}
             if key == "holders":
                 section["previousRanks"] = holder_ranks(old)
             elif key == "trades":
@@ -75,13 +84,22 @@ def refresh():
         except Exception as error:
             errors.append(key)
             print(key, "FAILED:", error, file=sys.stderr, flush=True)
-    core_updated = len(errors) < 3
+    core_updated = len(errors) - core_error_count < 3
+    if trade_history.refresh(snapshot, now, save=lambda value: save(DATA, value)):
+        errors.append("tradeHistory")
+    if service_registry.update(snapshot, now, observatory.KNOWN_SERVICES):
+        errors.append("serviceRegistry")
     if core_updated:
         try:
             snapshot["domains"] = domains.enrich(snapshot, now)
         except Exception as error:
             errors.append("domains")
             print("domains FAILED:", error, file=sys.stderr, flush=True)
+        try:
+            snapshot["rates"] = {"asOf": now, "rows": trades.rates()}
+        except Exception as error:
+            errors.append("rates")
+            print("rates FAILED:", error, file=sys.stderr, flush=True)
         snapshot["badges"] = badges.refresh(snapshot.get("badges", {}), now)
         if snapshot["badges"]["failed"]:
             errors.append("badges")
@@ -90,8 +108,10 @@ def refresh():
         except Exception as error:
             errors.append("zeroBurns")
             print("Zero-address burns:", error, flush=True)
+        snapshot["fragmentNumbers"] = badges.refresh_fragment_numbers(snapshot, now)
         snapshot["identity"] = observatory.identity(snapshot, now)
-        snapshot.update(schema=1, updated=now, errors=errors)
+    if core_updated or (project_updated and DATA.exists()):
+        snapshot.update(schema=1, token=assets.MASTER, updated=now, errors=errors)
         DATA.parent.mkdir(exist_ok=True)
         save(DATA, snapshot)
     return bool(errors)
