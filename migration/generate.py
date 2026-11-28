@@ -11,7 +11,14 @@ cfg = discover("EQCSLLVQ8qdhEqZUKaiKU7F6sVfnNPmQ4FsCpCo8olo795LP", "Freebielife"
 prepare(cfg, config, metadata_image=cfg.pop("_metadata_image"), channel="https://t.me/KitoCommunity", flag_key="kito")
 cfg["links"]["website"] = "https://linktr.ee/kito_ton"
 old = ast.parse((legacy/"badges.py").read_text())
-values = {n.targets[0].id: ast.literal_eval(n.value) for n in old.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id in ("TOKENS","COLLECTIONS")}
+values = {}
+for n in old.body:
+    if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id in ("AUTHOR","TOKENS","COLLECTIONS"):
+        for node in ast.walk(n.value):
+            if isinstance(node,ast.Name) and node.id=="AUTHOR":
+                node.__class__=ast.Constant
+                node.value=values["AUTHOR"]
+        values[n.targets[0].id]=ast.literal_eval(n.value)
 tokens, collections = values["TOKENS"], values["COLLECTIONS"]
 def nft(key): return {"type":"nft_collection","collection":collections[key]}
 def jet(key):
