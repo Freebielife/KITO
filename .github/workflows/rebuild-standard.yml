@@ -4,13 +4,13 @@ on:
     branches: [rebuild-kito]
     paths:
       - '.github/workflows/rebuild-standard.yml'
-      - 'migration/generate.py'
+      - 'migration/**'
 permissions:
   contents: write
 jobs:
   rebuild:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Clone pinned template and prepare
@@ -20,22 +20,56 @@ jobs:
           python -m pip install -r "$RUNNER_TEMP/template/requirements.txt"
           python -m pip install cairosvg
           PYTHONPATH="$RUNNER_TEMP/template" python migration/generate.py "$PWD" "$RUNNER_TEMP/generated" "$RUNNER_TEMP/config"
-      - name: Validate and collect new history
+          python migration/adjust.py "$PWD" "$RUNNER_TEMP/generated"
+      - name: Validate and collect new snapshot
         working-directory: ${{ runner.temp }}/generated
         run: |
           python -m unittest discover -s tests -p 'test_*.py'
           node --check web/app.js
           node --test tests/*.test.cjs
           python -m scripts.refresh_observatory
+      - name: Rebuild complete supported history
+        id: history
+        continue-on-error: true
+        working-directory: ${{ runner.temp }}/generated
+        run: python -m scripts.backfill_kito
+      - name: Verify standalone page
+        working-directory: ${{ runner.temp }}/generated
+        run: |
           python build.py
           python verify.py
           sha256sum index.html
+      - name: Test mobile and desktop in Chromium
+        working-directory: ${{ runner.temp }}/generated
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-save playwright
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          if command -v google-chrome >/dev/null; then
+            export CHROME_BIN="$(command -v google-chrome)"
+          else
+            "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install chromium --with-deps
+          fi
+          node tests/browser-smoke.cjs index.html
+      - name: Preserve verified build artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kito-rebuilt-checkpoint
+          path: |
+            ${{ runner.temp }}/generated
+            ${{ runner.temp }}/kito-*.png
       - name: Publish validated branch
         run: |
-          git ls-files -z | xargs -0 git rm -f --
-          cp -a "$RUNNER_TEMP/generated/." .
+          # This job is authorized for contents, not changing workflows.
+          # Preserve every workflow byte-for-byte; the editor updates those separately.
+          git ls-files -z -- . ':!.github/**' | xargs -0 -r git rm -f --
+          rsync -a --exclude=.github "$RUNNER_TEMP/generated/" ./
           git add -A
+          git diff --cached --quiet -- .github
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Rebuild KITO on canonical observatory template 1.3.0"
           git push origin HEAD:rebuild-kito
+      - name: Report any incomplete history
+        if: steps.history.outcome == 'failure'
+        run: exit 1
