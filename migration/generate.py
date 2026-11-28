@@ -30,7 +30,7 @@ def badge(key,label,ru,en,rules,icon=None,url=None,color="#76bfff"):
         file="badge-"+icon+".webp"
         shutil.copy2(legacy/"web"/file,config/file)
         b["icon_file"]=file
-    if url: b["url"]=url
+    if url and key in ("jvault","socool"): b["url"]=url
     return b
 cfg["badges"]=[
  badge("author","Author NFT","NFT автора","Author NFT ownership",[nft("author")]),
