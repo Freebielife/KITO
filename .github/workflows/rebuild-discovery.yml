@@ -1,0 +1,24 @@
+name: KITO verified discovery
+on:
+  push:
+    branches: [rebuild-kito]
+    paths: ['.github/workflows/rebuild-discovery.yml']
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone --depth 1 https://github.com/Freebielife/TON-Observatory-Template.git "$RUNNER_TEMP/template"
+      - name: Discover token and verified pools
+        run: |
+          cd "$RUNNER_TEMP/template"
+          python -m pip install -r requirements.txt
+          python -c 'import json; from scripts.discover_project import discover; print(json.dumps(discover("EQCSLLVQ8qdhEqZUKaiKU7F6sVfnNPmQ4FsCpCo8olo795LP", "Freebielife", "KITO"), indent=2))' | tee "$RUNNER_TEMP/kito-discovery.json"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kito-discovery
+          path: ${{ runner.temp }}/kito-discovery.json
