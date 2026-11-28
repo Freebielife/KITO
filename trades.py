@@ -2,6 +2,7 @@
 import re
 import time
 from urllib.parse import urlencode
+import dedust_history
 
 from assets import MASTER_RAW, fetch, raw_address, token_amount, native_amount
 
@@ -68,15 +69,25 @@ def collect_pool(pool, start, end, max_pages):
 def collect(previous, cutoff, now, max_pages=180):
     # Bootstrap a bounded recent window; the separate backfill extends it.
     start = max(cutoff, previous["asOf"] - 6 * 3600) if previous.get("asOf") else max(cutoff, now - 86400)
-    rows = {row["tx"]: row for row in previous.get("rows", []) if cutoff <= row["time"] < start}
+    # KITO's DeDust pool exposes an exact, contract-emitted swap log. Its
+    # transaction index includes successful swaps omitted by the event index.
+    # Never combine the two representations of the same DeDust operation.
+    raw = [row for row in previous.get("rows", []) if row.get("pool") == dedust_history.POOL and row.get("source") == "pool_swap_log"]
+    state = dict(previous.get("dedustState", {}))
+    dedust_rows, dedust_since = dedust_history.collect(raw, cutoff, state, backfill_pages=20)
+    now = max(now, max((row["time"] for row in dedust_rows), default=now))
+    rows = {row["tx"]: row for row in previous.get("rows", []) if row.get("pool") != dedust_history.POOL and cutoff <= row["time"] < start}
+    rows.update((row["tx"], row) for row in dedust_rows)
     for pool in POOLS:
+        if pool == dedust_history.POOL:
+            continue
         fresh, _ = collect_pool(pool, start, now, max_pages)
         for tx, row in fresh.items():
             if tx not in rows or pool == PRIMARY:
                 rows[tx] = row
-    since = max(cutoff, min(start, previous.get("since", start)))
+    since = max(cutoff, dedust_since, min(start, previous.get("since", start)))
     return {"rows": sorted(rows.values(), key=lambda r: (r["time"], int(r["lt"]), r["tx"]), reverse=True),
-            "since": since, "asOf": now}
+            "since": since, "asOf": now, "dedustState": state, "dedustSince": dedust_since}
 
 
 def rates():

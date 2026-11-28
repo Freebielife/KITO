@@ -225,7 +225,7 @@
     "holders": "balances excluding known services and identified contracts; unclassified accounts may remain until verified",
     "burns": "Accepted burn notifications and confirmed zero-address transfers, independently rebuilt from indexed chain history.",
     "usd": "historical TON/USD rate from CoinGecko",
-    "history": "Verified successful native TON swaps in the two configured pools; up to 366 days, explicit partial coverage. Full snapshot is loaded online; embedded snapshot retains recent operations only."
+    "history": "Verified successful native TON swaps in the two configured pools: direct DeDust pool swap logs with transaction-chain continuity checks, and successful STON.fi swap actions. Up to 366 days; explicit partial coverage. Full snapshot is online; embedded snapshot retains recent operations only."
   },
   "branding": {
     "hero": {

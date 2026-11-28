@@ -22,7 +22,15 @@ def refresh(snapshot, now, *, page_budget=4, save=None):
     cutoff = max(1, now - YEAR)
     history = copy.deepcopy(snapshot.get("tradeHistory", {}))
     states = history.setdefault("byPool", {})
+    direct_pool = getattr(trades.dedust_history, "POOL", None)
+    direct = section.get("dedustState")
     for pool in trades.POOLS:
+        if direct and pool == direct_pool:
+            states[pool] = {"beforeLt": str(direct["tail"]["lt"]),
+                            "since": max(cutoff, section["dedustSince"]),
+                            "complete": direct["reachedCutoff"], "asOf": section["asOf"],
+                            "source": "pool_transactions"}
+            continue
         if pool not in states:
             rows = [r for r in section["rows"] if r.get("pool") == pool]
             cursor = min((int(r["lt"]) for r in rows), default=0)
@@ -32,7 +40,7 @@ def refresh(snapshot, now, *, page_budget=4, save=None):
     used = 0
     # Round-robin pages keep a busy pool from starving other configured pools.
     while used < page_budget:
-        pending = [p for p in trades.POOLS if not states[p]["complete"] and p not in failures]
+        pending = [p for p in trades.POOLS if not states[p]["complete"] and p not in failures and not (direct and p == direct_pool)]
         if not pending:
             break
         for pool in pending:
@@ -97,6 +105,7 @@ def refresh(snapshot, now, *, page_budget=4, save=None):
     history.setdefault("asOf", now)
     history["targetSince"] = cutoff
     history["complete"] = all(states[p]["complete"] for p in trades.POOLS)
+    section["since"] = max(cutoff, max(states[p]["since"] for p in trades.POOLS))
     snapshot["tradeHistory"] = history
     if save:
         save(snapshot)

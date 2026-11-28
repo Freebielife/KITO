@@ -1,0 +1,54 @@
+name: Verify complete direct DeDust history
+on:
+  push:
+    branches: [rebuild-kito]
+    paths:
+      - '.github/workflows/reindex-dedust.yml'
+      - 'dedust_history.py'
+      - 'scripts/reindex_dedust.py'
+permissions:
+  contents: write
+jobs:
+  reindex:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify collectors
+        run: |
+          python -m unittest discover -s tests -p 'test_*.py'
+          node --test tests/*.test.cjs
+      - name: Rebuild direct pool history
+        run: python -m scripts.reindex_dedust
+      - name: Build and verify
+        run: |
+          python build.py
+          python verify.py
+          sha256sum index.html
+      - name: Test mobile and desktop
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-save playwright
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          if command -v google-chrome >/dev/null; then
+            export CHROME_BIN="$(command -v google-chrome)"
+          else
+            "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install chromium --with-deps
+          fi
+          node tests/browser-smoke.cjs index.html
+      - name: Preserve checkpoint and verified HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kito-dedust-verified
+          path: |
+            build/dedust-checkpoint.json
+            index.html
+            data/snapshot.json
+            ${{ runner.temp }}/kito-*.png
+      - name: Save verified data to working branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/snapshot.json index.html
+          git diff --cached --quiet || git commit -m 'Reindex all verified DeDust pool swap logs'
+          git push origin HEAD:rebuild-kito
