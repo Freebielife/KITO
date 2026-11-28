@@ -1120,8 +1120,7 @@ html[lang="ru"] .customBadgeDescription [lang="en"] {display:none!important}
 
 #holdersMore{display:block;margin:16px auto 0;min-height:44px;max-width:100%;padding:10px 18px;border:1px solid #567296;border-radius:10px;background:#132447;color:#eff8ff;cursor:pointer;font:inherit}
 #holdersMore[hidden]{display:none!important}
-#syncDetail,#sectionStatus{overflow-wrap:anywhere}
-#sectionStatus{margin-top:8px;font-size:14px}#sectionStatus summary{cursor:pointer;min-height:32px}#sectionStatus p{margin:6px 0}
+#syncDetail{overflow-wrap:anywhere}
 
 :root{--project-flag:url("data:image/webp;base64,UklGRrQEAABXRUJQVlA4WAoAAAAQAAAAJwAAJwAAQUxQSEUCAAABoGvbtmnb6mPOa9u2HdnMzGf7vdQMbdu2X2rbts2JMXqw5uYXRMQEoG2lg7SBeAEA71rkOgDoethxfQHnpWniPdBjz9OrT+LX580G0EEg4uqWagcAk878lJy5PZPpkc2d0Wy37s5/yfzj0GVMQcn3jh8lPQaNnjht5qyZM6ZNnTR+9ND+PTsOOeZVkiHyky5T/2PWGMnf3/7m93+TkaRpjv/99ct3H/1Mppg18QUM/JFZVVNg1bRsxmJIqqqRD6HjB0xazSnnnGvkYspaDLwKeIax0NLAM4D72uNw4DKG1kVuAk5th8SFwBHtoJwGHNsOmfOAUyrGolk9ZiRppqqJy4CzGNRoZdJqkDQzI6kauRG4jMFoddIqRqtNarAdwB0WaHXTzIxWLy3wUGBfxgaMJK2BHKbDuVctN6LaSOQ18B7rmVgXTdUazP+OFwePpxhZB01VlfUw8DJ4wGOBJq1Bmhbryfmf0eIAeNzGoKoVM61dUNXAi+EBwMnIv7OqaiM1s/41CK4ibtzDjKpWbijy3jmdpQI3pP/3mlVLxTqy/tJ7YBfUHHUjU11ab+Td01CWruuXDPxCk2ozcv5t6MzNA0QAwaAJwAH8ryn5X54BDBwPQdF5/zBDUi1ZKQfjG72cR00RiHS5nIwxq6pVVVMg/zqzFwQipaoA214nGUNMOacYMvnnFZMBQaPi0WHrQ3+wzndOHQd4QRM9gBHbz3n8zS++fu/RUxd3ALxDc8U7VLt0dwDQwaGFzndwAOA6eEHrRQRNBABWUDggSAIAAJAOAJ0BKigAKAA+KRCGQqGhCq1XAAwBQlpAMWTby58lDH+NzhP3AZKr+7flv5YUDdrk/9j5wf9b4G39V9wz+S/xT+4/k1/dP/j3AHs9fqqeqyS62nbvrZ+4pQKRqbxJ0bsnD1hL4wyezCTYThvH+S1Pr5QJfJUC/ohsUFoAAP7//pexN3M/hDLdNtKbcl00Px8iDDJFTaufn+xHzKoomoa4gPMXMma8hALRREn0VC6LWKkMzPyl+RxDmw0///dGForOl6oJkjYHy38wKIWz2WewFKG1c3STE39c/i6EnZgc8ybbc2puPjam/kGfBnuvcCfNA4aID+D2Iqsahd0aWUv9vf3THTElrVzN/XukF49WcPy/33Nvz2O5AxDPj7/h5AW0osv9CglJpRS8Noo7PWMJUc71g/fuhI1pY9XpYF3/eq254qFL86yA/UO1/VVb//rpyB3822o9tKN4/BuPDdqCy7Jp9ZN5ZFPdiE5Jj6HiRe0fqZk4uLYTn/uOuh/qvXDftagiiQ+Q8mgOy05MmVafC2w9vjXp73J/fNh/pngH9AqLFWx/LulVQT7R9CE0/Qz05rVXZ+mv/PA4ZtXLFlM7SoQmODkq107HjBKIGbYkVaLifNrlynz3m9WVFs+GmJQ8D+N0xw/BRlROWLI+uy6DYuauRJ94gFa+J5X5/4QLynPq16vi5ZBPYrgf+Xpzzn1u/4a/aQHIfBeQb/m17UeAVFmcJ4SyCcZQfPgMrjgUzAkC+8WejZsJ3/E2ztn5/mdHhB4fUAAA")}
 
@@ -1149,7 +1148,7 @@ body::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none
 <div class="langs" aria-label="Language"><button id="ru" lang="ru">RU</button><button id="en" lang="en">EN</button></div>
 </div></header>
 <main class="wrap"><section class="hero"><div class="herotext"><div class="eyebrow heroChain"><span class="brandInline" data-brand="ton">TON BLOCKCHAIN</span></div><h1>Kito <em>Observatory</em></h1><p data-t="intro"></p><div class="introLinks"><a href="#market" data-t="toMarket"></a><a href="https://t.me/KitoCommunity" target="_blank" rel="noopener noreferrer" data-t="projectChannel">Канал проекта</a></div></div><div class="heroArt" role="img" aria-label="Kito"></div></section>
-<section class="syncBar" aria-label="Data updates"><div><p id="syncStatus" role="status" aria-live="polite"></p><small id="syncDetail"></small><details id="sectionStatus"><summary id="sectionStatusTitle"></summary><div id="sectionStatusRows"></div></details></div><button id="refreshData" type="button"></button></section>
+<section class="syncBar" aria-label="Data updates"><div><p id="syncStatus" role="status" aria-live="polite"></p><small id="syncDetail"></small></div><button id="refreshData" type="button"></button></section>
 <section class="panel graph" id="market"><div class="graphTop"><div><div class="eyebrow marketChain"><span class="brandInline" data-brand="dedust">DeDust</span><span>/</span><span class="brandInline" data-brand="project">KITO</span> · <span class="brandInline" data-brand="ton">TON</span></div><h2 data-t="price"></h2><div class="capHeadline"><div id="lastPrice" class="price">—</div><span id="capChange" class="capChange"></span></div><p id="capPeriod" class="note"></p></div><div class="graphControls"><div id="currency" class="tabs" role="group"></div><div id="periods" class="tabs" role="group"></div></div></div>
 <div class="chartCaption"><span class="lineKey"></span><span id="chartUnit"></span><span class="sep">·</span><span data-t="burnKey"></span></div>
 <div id="plot"></div><section class="volumeBlock" aria-labelledby="volumeTitle"><div class="volumeHeading"><strong id="volumeTitle" data-t="volumeTitle"></strong><div class="volumeKeys"><span id="volumeBuys"></span><span id="volumeSells"></span></div></div><div id="tradeVolume"></div><small id="volumeEmpty" class="note" data-t="volumeEmpty"></small></section><div class="capRange"><span id="capLow"></span><span id="capHigh"></span></div></section>
@@ -2402,12 +2401,6 @@ function renderSyncStatus(){
  let detail=loading||failed?fresh:minutes>=60?(ru?'Данные обновляются с задержкой.':'Data refresh is delayed.'):(missingSections||(snapshot.errors||[]).length>0)?(ru?'Некоторые разделы пока не проиндексированы.':'Some sections have not been indexed yet.'):(ru?'Автопроверка каждые 5 минут':'Checks every 5 minutes');
  if(failed) detail+=' · '+(ru?'Показана сохранённая копия. Повторим проверку автоматически.':'Showing the saved copy. We will retry automatically.');
  if(syncState.checkedAt&&!loading&&!failed) detail+=' · '+(ru?'Проверено в ':'Checked at ')+new Date(syncState.checkedAt).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'});
- const labels=ru?{holders:"Холдеры",trades:"Операции / график",burns:"Сжигания",pools:"Пулы",domains:"Домены"}:{holders:"Holders",trades:"Trades / chart",burns:"Burns",pools:"Pools",domains:"Domains"};
- $('sectionStatusTitle').textContent=ru?'Актуальность разделов':'Section freshness';
- $('sectionStatusRows').replaceChildren(...Object.entries(labels).map(([key,label])=>{
-   const part=snapshot[key],unavailable=(snapshot.errors||[]).includes(key);
-   return el('p',label+': '+(part?.asOf?stamp(part.asOf):(ru?'нет данных':'unavailable'))+(unavailable?(ru?' (ошибка обновления)':' (refresh failed)'):''));
- }));
  $('syncDetail').textContent=detail;
  $('syncStatus').title=asOf?stamp(asOf):'';
  $('refreshData').textContent=loading?(ru?'Загрузка…':'Loading…'):(ru?'Обновить':'Refresh');
