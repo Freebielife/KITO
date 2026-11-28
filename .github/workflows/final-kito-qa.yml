@@ -1,0 +1,48 @@
+name: Final KITO release validation
+on:
+  push:
+    branches: [rebuild-kito]
+    paths:
+      - '.github/workflows/final-kito-qa.yml'
+      - 'web/**'
+      - 'tests/browser-smoke.cjs'
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test and build
+        run: |
+          python -m unittest discover -s tests -p 'test_*.py'
+          node --check web/app.js
+          node --test tests/*.test.cjs
+          python build.py
+          python verify.py
+          sha256sum index.html
+      - name: Test full and offline page across viewports
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-save playwright
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          if command -v google-chrome >/dev/null; then
+            export CHROME_BIN="$(command -v google-chrome)"
+          else
+            "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install chromium --with-deps
+          fi
+          node tests/browser-smoke.cjs index.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kito-final-verified
+          path: |
+            index.html
+            ${{ runner.temp }}/kito-*.png
+      - name: Publish verified HTML to working branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git diff --cached --quiet || git commit -m 'Finalize KITO original visual identity'
+          git push origin HEAD:rebuild-kito
