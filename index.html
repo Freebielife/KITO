@@ -1133,6 +1133,14 @@ body::before{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR
 
 .customBadge[data-badge-id="author"]{border-color:transparent;background:linear-gradient(#202939,#202939) padding-box,linear-gradient(105deg,#508eff,#dce5ee,#508eff) border-box;background-size:100% 100%,200% 100%;animation:projectBadgeGlow 5s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){.customBadge[data-badge-id="author"]{animation:none!important}}
+
+/* Keep KITO's original print and orbital cat visible as separate artwork. */
+body{position:relative;isolation:isolate}
+body::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.16!important}
+@media(min-width:769px){
+  .heroArt{width:112px;height:112px;inset:24px 24px auto auto;opacity:1;background-size:contain}
+  .hero{background-position:center,83% center!important;background-size:cover,auto 100%!important}
+}
 </style>
 </head><body id="top">
 <header><div class="wrap nav">
