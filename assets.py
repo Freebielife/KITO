@@ -8,12 +8,13 @@ from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 API = "https://tonapi.io/v2"
-MASTER = "EQCSLLVQ8qdhEqZUKaiKU7F6sVfnNPmQ4FsCpCo8olo795LP"
-MASTER_RAW = "0:922cb550f2a76112a65429a88a53b17ab157e734f990e05b02a42a3ca25a3bf7"
+MASTER = 'EQCSLLVQ8qdhEqZUKaiKU7F6sVfnNPmQ4FsCpCo8olo795LP'
+MASTER_RAW = '0:922cb550f2a76112a65429a88a53b17ab157e734f990e05b02a42a3ca25a3bf7'
 RAW_ADDRESS = re.compile(r"-?[0-9]+:[0-9a-f]{64}")
 DOMAIN = re.compile(r"(?:[a-z0-9-]+\.)+ton")
 BURN_NOTIFICATION = "0x7bdd97de"
-HOLDER_LIMIT = 20
+DECIMALS = 9
+HOLDER_LIMIT = 100
 
 
 def fetch(path, attempts=3, *, api=API):
@@ -39,10 +40,15 @@ def raw_address(value):
 
 def token_amount(units):
     if not re.fullmatch(r"[0-9]+", str(units)):
-        raise ValueError("Invalid KITO base units")
+        raise ValueError("Invalid base-unit quantity")
+    whole, fraction = divmod(int(units), 10 ** DECIMALS)
+    return str(whole) if DECIMALS == 0 else (f"{whole}.{fraction:0{DECIMALS}d}").rstrip("0").rstrip(".")
+
+def native_amount(units):
+    if not re.fullmatch(r"[0-9]+", str(units)):
+        raise ValueError("Invalid native TON quantity")
     whole, fraction = divmod(int(units), 10**9)
     return (f"{whole}.{fraction:09d}").rstrip("0").rstrip(".")
-
 
 def resolved_domain(owner, *, strict=False):
     name = (owner.get("name") or "").lower()
@@ -61,7 +67,7 @@ def resolved_domain(owner, *, strict=False):
 def holders():
     info = fetch("/jettons/" + MASTER)
     metadata = info["metadata"]
-    if raw_address(metadata["address"]) != MASTER_RAW or int(metadata["decimals"]) != 9:
+    if raw_address(metadata["address"]) != MASTER_RAW or int(metadata["decimals"]) != DECIMALS:
         raise ValueError("Unexpected KITO metadata")
     supply = int(info["total_supply"])
     page = fetch(f"/jettons/{MASTER}/holders?limit={HOLDER_LIMIT}")
@@ -77,9 +83,9 @@ def holders():
         if address in seen or not 0 <= units <= supply:
             raise ValueError("Unexpected holder balance or duplicate owner")
         seen.add(address)
-        rows.append({"wallet": address, "name": resolved_domain(owner), "kito": token_amount(units),
+        rows.append({"wallet": address, "name": resolved_domain(owner), "tokenAmount": token_amount(units),
                      "share": float(Decimal(units) * 100 / supply)})
-    rows.sort(key=lambda row: Decimal(row["kito"]), reverse=True)
+    rows.sort(key=lambda row: Decimal(row["tokenAmount"]), reverse=True)
     return {"totalSupply": token_amount(supply), "holderCount": count, "holders": rows}
 
 
@@ -101,7 +107,7 @@ def confirmed_burn(tx):
     if amount == "0":
         return None
     return {"kind": "burn", "time": int(tx["utime"]), "tx": tx_hash, "wallet": raw_address(body["sender"]),
-            "name": None, "kito": amount}
+            "name": None, "tokenAmount": amount}
 
 
 def burns(previous_rows, since_timestamp):

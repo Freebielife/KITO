@@ -1,29 +1,15 @@
-"""Read current TON balances, NFT ownership and the positions of JVault pool 216."""
+"""TON/DNS/Fragment and project-configured badge proofs. No foreign NFTs."""
 import base64
 import binascii
 import re
 import time
-from collections import defaultdict
-from urllib.parse import urlencode
-
 from assets import fetch, raw_address
+from domains import pages, owned, check_queue
 
-POOL = "EQANDE3kcYMMSkumPIuj0BWLi2kTTRXng6FSYrvRbEpUv877"
-AUTHOR = "EQAhaFPX9zIBVYe_vfy3dudCkxJDjSoMjj59KndtHKcqo3iy"
-TOKENS = {
-    "vnuk": ("EQCp6hbevSAM9G2WxeZDp0Mte6MPTUJouZrCNIeWHnhlOZZA", False),
-    "arni": ("EQAZzZzhBdrPwxFVQHWlMHbDY_eOk3LeUPr07VWdX4B0193M", False, 50_000),
-    "napiwas": ("EQDOCUp_pDBvOmGRyEDE2bnCl2cjGmAWjPsTWRt_veSsfGSn", True, 1_000_000),
-    "joystick": ("EQBJpyjYjsZ5xhqClAgaSqVHlgFtsJvclU-93Ah-LequH5uC", True),
-    "phoenix": ("EQABtSLSzrAOISWPfIjBl2VmeStkM1eHaPrUxRTj8mY-9h43", True),
-}
-COLLECTIONS = {
-    "blueNft": "EQBmoucipH0QT_qpd361W-9zUlyFsSl1FD1GIY0AfXdpPQW8",
-    "author": AUTHOR,
-    "vnukNft": "EQBHe9CCEGOW6xpnLEqUx3bJ3lYgaCXmlokE5xPckXtY3f4X",
-    "joystickNft": "EQCZIvCtiPmacSrvOUvsJE7P5si6letm0Bo0EYMl5c5F-cbQ",
-}
+ZERO = "0:" + "0" * 64
+FRAGMENT_NUMBERS = "0:0e41dc1dc3c9067ed24248580e12b3359818d83dee0304fabcf80845eafafdb2"
 
+BADGE_RULES = {'author': {'criteria': [{'type': 'nft_collection', 'collection': 'EQAhaFPX9zIBVYe_vfy3dudCkxJDjSoMjj59KndtHKcqo3iy'}], 'match': 'any'}, 'bluenft': {'criteria': [{'type': 'nft_collection', 'collection': 'EQBmoucipH0QT_qpd361W-9zUlyFsSl1FD1GIY0AfXdpPQW8'}], 'match': 'any'}, 'vnuk': {'criteria': [{'type': 'jetton_min', 'master': 'EQCp6hbevSAM9G2WxeZDp0Mte6MPTUJouZrCNIeWHnhlOZZA', 'min_balance': 200000, 'inclusive': False}, {'type': 'nft_collection', 'collection': 'EQBHe9CCEGOW6xpnLEqUx3bJ3lYgaCXmlokE5xPckXtY3f4X'}], 'match': 'any'}, 'joystick': {'criteria': [{'type': 'jetton_min', 'master': 'EQBJpyjYjsZ5xhqClAgaSqVHlgFtsJvclU-93Ah-LequH5uC', 'min_balance': 200000}, {'type': 'nft_collection', 'collection': 'EQCZIvCtiPmacSrvOUvsJE7P5si6letm0Bo0EYMl5c5F-cbQ'}], 'match': 'any'}, 'phoenix': {'criteria': [{'type': 'jetton_min', 'master': 'EQABtSLSzrAOISWPfIjBl2VmeStkM1eHaPrUxRTj8mY-9h43', 'min_balance': 200000}], 'match': 'any'}, 'arni': {'criteria': [{'type': 'jetton_min', 'master': 'EQAZzZzhBdrPwxFVQHWlMHbDY_eOk3LeUPr07VWdX4B0193M', 'min_balance': 50000, 'inclusive': False}], 'match': 'any'}, 'napiwas': {'criteria': [{'type': 'jetton_min', 'master': 'EQDOCUp_pDBvOmGRyEDE2bnCl2cjGmAWjPsTWRt_veSsfGSn', 'min_balance': 1000000}], 'match': 'any'}}
 
 def raw_friendly(address):
     data = base64.urlsafe_b64decode(address)
@@ -32,8 +18,46 @@ def raw_friendly(address):
     return f"{int.from_bytes(data[1:2], 'big', signed=True)}:{data[2:34].hex()}"
 
 
-POOL_RAW = raw_friendly(POOL)
-ZERO = "0:" + "0" * 64
+def decode_address(item):
+    # TonAPI serializes a plain MsgAddressInt as one 267-bit cell without refs.
+    match = re.fullmatch(r"b5ee9c72010101010024000043([0-9a-f]{68})", item.get("cell", ""))
+    if not match:
+        raise ValueError("Unexpected address cell")
+    value = int(match[1], 16)
+    if value >> 269 != 4 or value & 31 != 16:
+        raise ValueError("Unexpected MsgAddressInt tag")
+    workchain = ((value >> 261) & 255).to_bytes(1, "big")
+    return f"{int.from_bytes(workchain, 'big', signed=True)}:{(value >> 5) & ((1 << 256) - 1):064x}"
+
+
+def fragment_number_owner(wallet):
+    if wallet == ZERO:
+        return False
+    items = pages(f"/accounts/{wallet}/nfts", {"collection": FRAGMENT_NUMBERS})
+    return any(owned(item, FRAGMENT_NUMBERS) == wallet for item in items)
+
+
+def refresh_fragment_numbers(snapshot, now):
+    groups = [
+        [row["wallet"] for row in snapshot.get(key, {}).get(rows, [])]
+        for key, rows in (("holders", "holders"), ("trades", "rows"), ("burns", "rows"), ("zeroBurns", "rows"))
+    ]
+    visible = set(wallet for group in groups for wallet in group[:50])
+    addresses = list(dict.fromkeys(wallet for group in groups for wallet in group))
+    previous = snapshot.get("fragmentNumbers", {}).get("byWallet", {})
+    records = {wallet: dict(previous.get(wallet, {})) for wallet in addresses}
+    deadline = time.monotonic() + 65
+    for wallet in check_queue(addresses, visible, records, now, checked_at="checkedAt", limit=30):
+        if time.monotonic() >= deadline:
+            break
+        record = records[wallet]
+        record["lastAttempt"] = now
+        try:
+            record.update(owns=fragment_number_owner(wallet), checkedAt=now)
+        except (OSError, ValueError, KeyError, RuntimeError) as error:
+            print(f"Fragment number ownership pending: {type(error).__name__}", flush=True)
+        time.sleep(1)
+    return {"asOf": now, "byWallet": {wallet: record for wallet, record in records.items() if record}}
 
 
 def holders(master, inclusive, threshold=200_000):
@@ -80,26 +104,16 @@ def nft_owners(collection, keep_item):
         time.sleep(0.6)
     raise RuntimeError("NFT pagination limit")
 
-
-def decode_address(item):
-    # TonAPI serializes a plain MsgAddressInt as one 267-bit cell without refs.
-    match = re.fullmatch(r"b5ee9c72010101010024000043([0-9a-f]{68})", item.get("cell", ""))
-    if not match:
-        raise ValueError("Unexpected address cell")
-    value = int(match[1], 16)
-    if value >> 269 != 4 or value & 31 != 16:
-        raise ValueError("Unexpected MsgAddressInt tag")
-    workchain = ((value >> 261) & 255).to_bytes(1, "big")
-    return f"{int.from_bytes(workchain, 'big', signed=True)}:{(value >> 5) & ((1 << 256) - 1):064x}"
-
-
+from collections import defaultdict
+from urllib.parse import urlencode
+POOL = 'EQANDE3kcYMMSkumPIuj0BWLi2kTTRXng6FSYrvRbEpUv877'
+POOL_RAW = raw_friendly(POOL)
 def position(address):
     result = fetch(f"/blockchain/accounts/{address}/methods/get_storage_data")
     stack = result["stack"]
     if not result["success"] or len(stack) != 15 or decode_address(stack[0]) != POOL_RAW:
         raise ValueError("Unexpected JVault position contract")
     return decode_address(stack[1]), int(stack[3]["num"], 16) + int(stack[7]["num"], 16)
-
 
 def discover(previous):
     """Enumerate positions notified by the pool, including transfers and withdrawals."""
@@ -138,7 +152,6 @@ def discover(previous):
         time.sleep(0.6)
     raise RuntimeError("JVault history pagination limit")
 
-
 def stake(previous):
     addresses, cursor = discover(previous)
     totals = defaultdict(int)
@@ -149,21 +162,55 @@ def stake(previous):
     qualifying = {owner: True for owner, amount in totals.items() if amount >= 500_000 * 10**9}
     return {"wallets": qualifying, "positions": sorted(addresses), "cursor": str(cursor)}
 
+SOCOOL = "0:c66b350a646c1b7f6d2dc6c188e4562e224766c619ac667f1eaa18c12e6e5a7a"
+SUB = re.compile(r"[a-z0-9_-]+\.socool\.ton")
+def subdomains():
+    if fetch("/dns/socool.ton/resolve")["next_resolver"] != SOCOOL:
+        raise ValueError("socool.ton collection changed")
+    result = defaultdict(set)
+    for item in pages("/nfts/collections/" + SOCOOL + "/items", {}):
+        owner = owned(item, SOCOOL)
+        name = (item.get("metadata", {}).get("name") or "").lower()
+        if owner and SUB.fullmatch(name):
+            result[owner].add(name)
+    return result
 
 def refresh(previous, now):
-    sources = dict(previous.get("sources", {}))
-    jobs = {key: (holders, args) for key, args in TOKENS.items()}
-    jobs.update({key: (nft_owners, (address, key == "author")) for key, address in COLLECTIONS.items()})
+    old = previous.get("sources", {})
+    sources = dict(old)
     failed = []
-    for key, (read, args) in jobs.items():
+    def stage(key, read):
+        last = sources.get(key, {})
+        if now - last.get("asOf", 0) < 6 * 3600 and key not in previous.get("failed", []):
+            return
         try:
-            sources[key] = {"asOf": now, "wallets": read(*args)}
-        except Exception as error:
+            sources[key] = {"asOf": now, **read(last)}
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
             failed.append(key)
-            print(f"Badges {key}: {error}", flush=True)
-    try:
-        sources["staking"] = {"asOf": now, **stake(sources.get("staking", {}))}
-    except Exception as error:
-        failed.append("staking")
-        print(f"Badges staking: {error}", flush=True)
+            print("Badge source unavailable:", key, type(error).__name__, flush=True)
+
+    for key, spec in BADGE_RULES.items():
+        def collect(_last, key=key, spec=spec):
+            maps = []
+            for criterion in spec["criteria"]:
+                if criterion["type"] == "jetton_min":
+                    maps.append(holders(criterion["master"], criterion.get("inclusive", True), criterion["min_balance"]))
+                elif criterion["type"] == "nft_collection":
+                    maps.append(nft_owners(criterion["collection"], key == "author"))
+                else:
+                    raise ValueError("Unsupported KITO badge rule")
+            if key == "author":
+                return {"wallets": maps[0]}
+            combined = {w: True for m in maps for w in m}
+            return {"wallets": combined, **({"nftWallets": maps[1]} if len(maps) > 1 else {})}
+        stage(key, collect)
+    stage("jvault", stake)
+    stage("socool", lambda _: {"wallets": {w: sorted(names) for w, names in subdomains().items()}})
+    # Compatibility with the old published KITO HTML until its replacement is uploaded.
+    for current, legacy in (("jvault", "staking"), ("bluenft", "blueNft")):
+        if current in sources:
+            sources[legacy] = sources[current]
+    for key in ("vnuk", "joystick"):
+        if key in sources and "nftWallets" in sources[key]:
+            sources[key+"Nft"] = {"asOf": sources[key]["asOf"], "wallets": sources[key]["nftWallets"]}
     return {"sources": sources, "failed": failed}

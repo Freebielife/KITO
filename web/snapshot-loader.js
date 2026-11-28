@@ -1,10 +1,15 @@
 /* Shared by the standalone page and the network-failure tests. No dependencies. */
 (function(root){
   function validSnapshot(s, current){
+    if(s?.token!==current.token) return false;
     if(!s || s.schema!==1 || !Number.isFinite(s.updated) || s.updated<=0 || s.updated>Date.now()/1000+300 || s.updated<(current.updated||0)) return false;
-    for(const key of ['trades','burns','holders','domains']){
+    for(const key of ['trades','burns','holders','domains','rates']){
       const part=s[key];
-      if(!part || !Number.isFinite(part.asOf) || part.asOf<=0 || part.asOf>s.updated+300 || part.asOf<(current[key]?.asOf||0)) return false;
+      if(!part){
+        if(current[key] || !s.errors?.includes(key)) return false;
+        continue;
+      }
+      if(!Number.isFinite(part.asOf) || part.asOf<=0 || part.asOf>s.updated+300 || part.asOf<(current[key]?.asOf||0)) return false;
       if(key==='domains'){if(!part.byWallet || typeof part.byWallet!=='object') return false;}
       else if(key==='holders'){if(!Array.isArray(part.holders) || !Number.isFinite(Number(part.totalSupply)) || Number(part.totalSupply)<=0) return false;}
       else if(!Array.isArray(part.rows)) return false;

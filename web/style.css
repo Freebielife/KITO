@@ -117,7 +117,7 @@ html{scroll-padding-top:98px}
 .hero{min-height:180px}
 .graphTop{flex-wrap:wrap}
 .resourcesGrid{grid-template-columns:1fr 1fr}
-.resourcesGrid article:last-child{grid-column:1/-1}
+
 #stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:500px){.wrap{width:calc(100% - 20px)}
 .hero{margin-top:10px}
@@ -146,8 +146,7 @@ html{scroll-padding-top:98px}
 .row .walletAddress.neutral{color:#51615c}
 .walletRole{font-size:11px;font-weight:600}
 :is(.row,.walletResult) .domainBadge{font:600 11px/1.4 system-ui,sans-serif;letter-spacing:0;padding:2px 6px;border-radius:5px;overflow-wrap:anywhere;max-width:100%;display:inline-block}
-.domainBadge.digits{color:#482e00;background:linear-gradient(110deg,#ffcc00 12%,#ffe173 34%,#fff9c0 46%,#ffd700 57%,#efb000 84%);background-size:220% 100%;border:1px solid #a37b00;animation:kitoGold 4s ease-in-out infinite alternate}
-.domainBadge.sub{color:#103a43;background:#78DBE2;border:1px solid #258693}
+.domainBadge.digits{color:#482e00;background:linear-gradient(110deg,#ffcc00 12%,#ffe173 34%,#fff9c0 46%,#ffd700 57%,#efb000 84%);background-size:220% 100%;border:1px solid #a37b00;animation:projectGold 4s ease-in-out infinite alternate}
 details.domainDetails{display:inline-block;border:0;padding:0;font-size:12px;font-weight:500;width:100%}
 details.domainDetails summary{color:var(--muted);font-size:11px}
 #rank .position{vertical-align:top}
@@ -155,7 +154,7 @@ details.domainDetails summary{color:var(--muted);font-size:11px}
 .onlyBadges input{width:16px;height:16px;accent-color:var(--link)}
 
 
-@keyframes kitoGold{from{background-position:0% 50%}
+@keyframes projectGold{from{background-position:0% 50%}
 to{background-position:100% 50%}}
 @media(prefers-reduced-motion:reduce){.domainBadge.digits{animation:none}}
 footer>span{color:#f5f8ff}
@@ -172,10 +171,6 @@ footer a{color:#dcebf8}
 .brand:hover,.introLinks a:hover{color:#fff}
 .introLinks a:first-child:hover{color:#081624}
 
-/* White printed ink sits behind opaque panels and remains visible in narrow layouts. */
-body{--print:url("__PRINT_TILE__");background:#050607;isolation:isolate;position:relative}
-body::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:var(--print);background-size:342px auto;background-position:27px 11px;opacity:1}
-.printBand{height:38px;margin:-7px 0 10px;background:#050607 var(--print) repeat-x 38px 45% / 264px auto;border-block:1px solid #506170}
 .wrap{width:min(1180px,calc(100% - 88px))}
 .hero{background:linear-gradient(165deg,#080a0d 22%,#10151c 100%)}
 .graph,.summary{background:linear-gradient(180deg,#10151c,#152332);border:1px solid #374b5b}
@@ -197,7 +192,7 @@ body::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none
 .domainDetails span{color:#223847}
 #more,.resourceList>a,.resourceList>button{color:#f3f8ff;background:#15496b;border:1px solid #6289a3}
 .resources{background:linear-gradient(180deg,#1a3b51,#20475e);padding:clamp(18px,2.5vw,30px)}
-.resourcesGrid{grid-template-columns:1.3fr 1fr 1fr;gap:clamp(14px,2vw,26px)}
+.resourcesGrid{grid-template-columns:1.3fr 1fr;gap:clamp(14px,2vw,26px)}
 .resourcesGrid article{border-top:1px solid #7190a3;padding-top:13px}
 .resources h3{margin-bottom:10px}
 .resourceList{display:grid;grid-template-columns:1fr;gap:7px}
@@ -206,8 +201,8 @@ body::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none
 .resources .contract{color:#d1e4f2;margin:6px 0;word-break:break-all}
 footer{background:#090c10;border-top:1px solid #405362;padding:14px 18px;margin-bottom:14px;border-radius:8px}
 @media(min-width:1000px){.resourcesGrid article:first-child .resourceList{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:800px){.wrap{width:calc(100% - 34px)}.resourcesGrid{grid-template-columns:1fr 1fr}.printBand{height:30px}}
-@media(max-width:500px){.wrap{width:calc(100% - 22px)}.resourcesGrid{grid-template-columns:1fr}.resourcesGrid article+article{border-color:#7190a3}.printBand{height:26px;background-size:205px auto}}
+@media(max-width:800px){.wrap{width:calc(100% - 34px)}.resourcesGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.wrap{width:calc(100% - 22px)}.resourcesGrid{grid-template-columns:1fr}.resourcesGrid article+article{border-color:#7190a3}}
 
 /* Draw external-link arrows without relying on a font glyph. */
 .resourceList>a::after,.introLinks a[href^="https:"]::after,.row a:not(.walletAddress)::after{content:"";display:inline-block;width:8px;height:8px;flex-shrink:0;margin-left:6px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;background:linear-gradient(135deg,transparent 43%,currentColor 46%,currentColor 54%,transparent 57%);vertical-align:1px}
@@ -231,6 +226,29 @@ footer{background:#090c10;border-top:1px solid #405362;padding:14px 18px;margin-
 .graph .chartCaption .lineKey{background:var(--chart-colour,#38dda0)}
 @media(max-width:500px){.graph .price{font-size:34px}.capHeadline{gap:8px}.graph .graphTop{gap:15px}.graph .tabs{width:100%;justify-content:space-between}.graph .tabs button{padding:8px 6px;font-size:12px}.graph #plot svg{height:240px}.graph #plot{min-height:240px}.graph #readout{font-size:12px}.capMethod{font-size:11px}}
 @media(max-width:360px){.graph .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.graph .tabs button{width:100%}}
+
+:root{--blue:#75ccff;--project-art:url("__PROJECT_ART__");--night:#070d21}
+body{background:radial-gradient(ellipse at 78% 0%,#24347b 0%,#111c49 28%,transparent 55%),#070d21}
+header{background:#0a1129f5;border-color:#324576}
+.brandMark{width:36px;height:36px;border-radius:50%;background:var(--project-art) center/cover}
+.hero{min-height:268px;border-color:#435b9c;background:radial-gradient(ellipse at 78% 50%,#2b4696 0%,#182860 34%,transparent 68%),linear-gradient(112deg,#0d1639,#111c49)}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#7eaeff 1px,transparent 1.5px),radial-gradient(circle,#eff7ff 1px,transparent 1.5px);background-size:43px 53px,83px 71px;background-position:0 0,26px 32px;opacity:.24;pointer-events:none}
+.heroArt{width:40%;height:100%;background:var(--project-art) center / auto 88% no-repeat;filter:drop-shadow(0 0 20px #60b5ff60);border-radius:50%}
+.hero h1 em{color:#89ceff}
+.graph{background:linear-gradient(180deg,#101936,#151f43);border-color:#394b80}
+.summary{background:linear-gradient(180deg,#182649,#202d55);border-color:#435480}
+.columns .panel{background:linear-gradient(180deg,#192847,#1e3659)}
+.resources{background:linear-gradient(180deg,#192b4b,#1b345a)}
+.graphControls{display:grid;gap:10px;justify-items:end;min-width:0}
+.row.trade-buy{border-left:3px solid #4cce9f;padding-left:8px;background:#14564832}
+.row.trade-sell{border-left:3px solid #fb6b76;padding-left:8px;background:#7c223532}
+.row.trade-burn{border-left:3px solid #e7ae57;padding-left:8px}
+@media(max-width:800px){.graphControls{justify-items:start}}
+@media(max-width:590px){
+ .hero{min-height:210px}.heroArt{width:32%;height:auto;inset:12px 12px auto auto;aspect-ratio:1;opacity:1;background-size:contain}
+ .herotext{max-width:76%}.hero h1{font-size:clamp(32px,7.5vw,47px)}.hero h1 em{display:block}
+ .hero p{max-width:100%}.introLinks{max-width:100%}.graphControls{width:100%}.graph #currency{display:flex;width:auto}
+}
 
 #activity,#wallets,#pools{background:#141b27;border-color:#303a4a}
 #activity .row,#wallets .row{background:transparent;border-color:#303a4a;border-left:0;padding-left:0}
@@ -267,6 +285,9 @@ html[lang="en"] #pools [lang="en"]{display:inline}
 #pools .poolActions a{display:inline-flex;align-items:center;min-height:38px;padding:5px 9px;color:#edf5ff;background:#22344c;border:1px solid #586d88;border-radius:7px;font-size:13px;font-weight:650;text-decoration:none}
 #pools .poolActions a:hover{background:#304963;text-decoration:underline}
 #pools .poolRoute,#pools .poolTiny{margin-top:16px;padding-top:13px;border-top:1px solid #39475b}
+#pools #discoveredPools{margin-top:10px}
+#pools .poolCard .poolLiquidity{margin-top:8px;font-size:12px;overflow-wrap:anywhere}
+#pools .poolCard h3{overflow-wrap:anywhere}
 #pools .poolRoute h3{margin:0 0 4px}
 #pools .poolRoute .poolCard{margin-top:9px;max-width:440px}
 #pools .poolTiny .poolGrid{margin-top:10px}
@@ -275,6 +296,7 @@ html[lang="en"] #pools [lang="en"]{display:inline}
 @media(max-width:500px){#pools .poolGrid{grid-template-columns:minmax(0,1fr)}}
 
 .columns :is(.row,.walletResult) .projectBadge.og{border-color:#a887c2;background:#222033}
+.columns :is(.row,.walletResult) .projectBadge.fragmentNumber{--badge-edge:#cc7cdb;background:#78348b;color:#fff;font-weight:800;white-space:nowrap}
 .projectBadge.og span{background:linear-gradient(90deg,#cbff69,#f3a5ff,#cbff69);background-size:210% 100%;background-clip:text;color:transparent;animation:projectBadgeGlow 4s ease-in-out infinite alternate;font-weight:800}
 .columns :is(.row,.walletResult) .projectBadge.burner{border-color:#966237;padding-inline:4px}
 .columns :is(.row,.walletResult) .projectBadge.blueNft{border-color:#3881a9;padding-inline:4px}
@@ -290,6 +312,14 @@ html[lang="en"] #pools [lang="en"]{display:inline}
  .opToggle span{width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg)}
  .opToggle[aria-expanded="true"] span{transform:rotate(225deg)}
 }
+
+body{background:linear-gradient(#070b16bb,#070b16cf),url("__PROJECT_BG__") center top/cover fixed,#070b16}
+.supplyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.supplyGrid a{display:grid;gap:4px;padding:12px;border:1px solid #39475b;border-radius:10px;background:#1c2636;text-decoration:none;min-width:0}
+.supplyGrid a:hover{border-color:#7db5e6}
+.supplyGrid strong{font-size:clamp(1rem,3vw,1.35rem);color:#eef5ff;overflow-wrap:anywhere}
+.supplyGrid small{color:#afbfce}
+@media(max-width:440px){.supplyGrid{grid-template-columns:1fr}body{background-attachment:scroll;background-size:auto,auto 1100px}}
 
 .volumeBlock{margin-top:12px;border-top:1px solid #344353;padding-top:10px}
 .volumeHeading,.volumeKeys,.tradeSize,.walletSearchForm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -328,31 +358,3 @@ html[lang="en"] #pools [lang="en"]{display:inline}
 @media(prefers-reduced-motion:reduce){.columns .projectBadge.arni span,.columns .projectBadge.napiwas .badgeLabel{animation:none}}
 
 .projectBadges .domainDetails{width:auto;max-width:100%;overflow-wrap:anywhere}
-
-/* Animated, self-contained approved flags. Motion uses only transforms. */
-.kitoFlag{display:inline-block;width:28px;height:28px;flex:0 0 28px;vertical-align:middle;border-radius:5px;background-image:var(--kito-atlas);background-repeat:no-repeat;transform-origin:12% 50%;animation:kitoFlagWave 3.4s ease-in-out infinite;pointer-events:none}
-.flagged{display:inline-flex;align-items:center;gap:7px;min-width:0}
-.hero .eyebrow,.graph .eyebrow{flex-wrap:wrap}
-.hero .eyebrow i,.graph .eyebrow i{display:none}
-.tag.flagged{white-space:normal}
-.tag .kitoFlag,.opDesktop .kitoFlag,.opMobile .kitoFlag{width:20px;height:20px;flex-basis:20px}
-#pools .poolCard h3.flagged,#pools .poolCard p.flagged{display:flex;flex-wrap:wrap;line-height:1.35}
-#pools .poolActions a.flagged{gap:6px}
-#pools .poolActions .kitoFlag{width:23px;height:23px;flex-basis:23px}
-.resourceList>a.flagged{justify-content:flex-start;overflow-wrap:anywhere}
-.resourceList>a::after,.introLinks a[href^="https:"]::after{display:none!important}
-.introLinks a.flagged{gap:5px}
-.introLinks .kitoFlag{width:23px;height:23px;flex-basis:23px}
-.tradeMotion{display:inline-block!important;margin-right:5px;font-size:16px;font-weight:800;line-height:1;animation:kitoTradePulse 2.4s ease-in-out infinite}
-.tradeMotion.buy{color:#75efb6}.tradeMotion.sell{color:#ff8d9d}.tradeMotion.burn{color:#ffb96a}
-.stat .tradeMotion.buy{color:#126042}.stat .tradeMotion.sell{color:#ba1830}
-.operationRow{position:relative;isolation:isolate;overflow:hidden}
-.operationRow .operationWatermark{position:absolute;z-index:-1;right:27%;top:50%;width:70px;height:70px;opacity:.11;transform:translateY(-50%) rotate(-12deg);animation:kitoWatermarkFloat 6s ease-in-out infinite}
-.operationRow .opDesktop.flagged,.operationRow .opMobile.flagged{display:block}
-.operationRow .opDesktop .kitoFlag,.operationRow .opMobile .kitoFlag{margin-right:5px}
-.projectBadge.burner{animation:kitoTradePulse 2.4s ease-in-out infinite}
-@keyframes kitoFlagWave{0%,100%{transform:perspective(110px) rotateY(-7deg) skewY(-2deg)}50%{transform:perspective(110px) rotateY(9deg) skewY(2deg)}}
-@keyframes kitoTradePulse{0%,100%{transform:translateY(0);opacity:.8}50%{transform:translateY(-2px);opacity:1}}
-@keyframes kitoWatermarkFloat{0%,100%{transform:translateY(-50%) rotate(-12deg)}50%{transform:translateY(-53%) rotate(-7deg)}}
-@media(max-width:640px){#feed .operationRow .opDesktop.flagged{display:none}#feed .operationRow .opMobile.flagged:not([hidden]){display:block}.operationRow .operationWatermark{right:25%;width:55px;height:55px}.resourceList>a.flagged{min-height:44px}}
-@media(prefers-reduced-motion:reduce){.kitoFlag,.tradeMotion,.projectBadge.burner{animation:none!important}}
