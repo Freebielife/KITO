@@ -1,5 +1,5 @@
 """One-time KITO migration; run with the pinned factory on PYTHONPATH."""
-import ast, base64, binascii, json, shutil, sys
+import ast, base64, binascii, io, json, re, shutil, sys
 from pathlib import Path
 from scripts.discover_project import discover
 from scripts.project_branding import prepare
@@ -8,7 +8,16 @@ from scripts.scaffold_observatory import scaffold
 legacy, out, config = map(Path, sys.argv[1:])
 config.mkdir(parents=True, exist_ok=True)
 cfg = discover("EQCSLLVQ8qdhEqZUKaiKU7F6sVfnNPmQ4FsCpCo8olo795LP", "Freebielife", "KITO")
-prepare(cfg, config, metadata_image=cfg.pop("_metadata_image"), channel="https://t.me/KitoCommunity", flag_key="kito")
+# The original observatory logo is preserved exactly, including if the token
+# metadata image host is unavailable. This is the site's existing mark.
+from PIL import Image
+import cairosvg
+svg=re.search(r'<a class="brand"[^>]*>(<svg.*?</svg>)', (legacy/"web/page.html").read_text(),re.S)[1]
+svg=svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ',1)
+Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(),output_width=256,output_height=256))).save(config/"hero-logo.webp","WEBP",quality=95)
+cfg.pop("_metadata_image",None)
+cfg.update(logo_file="hero-logo.webp",logo_origin="project_website",logo_source="https://github.com/Freebielife/KITO/blob/backup-legacy-kito/web/page.html",flag_catalog_key="kito")
+cfg["links"]["telegram"]="https://t.me/KitoCommunity"
 cfg["links"]["website"] = "https://linktr.ee/kito_ton"
 old = ast.parse((legacy/"badges.py").read_text())
 values = {}

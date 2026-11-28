@@ -18,6 +18,7 @@ jobs:
           git clone https://github.com/Freebielife/TON-Observatory-Template.git "$RUNNER_TEMP/template"
           git -C "$RUNNER_TEMP/template" checkout 65780137fa12eda7500f48d29c5b261411305274
           python -m pip install -r "$RUNNER_TEMP/template/requirements.txt"
+          python -m pip install cairosvg
           PYTHONPATH="$RUNNER_TEMP/template" python migration/generate.py "$PWD" "$RUNNER_TEMP/generated" "$RUNNER_TEMP/config"
       - name: Validate and collect new history
         working-directory: ${{ runner.temp }}/generated
