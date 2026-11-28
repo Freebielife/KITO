@@ -1,0 +1,22 @@
+name: KITO rebuild environment check
+on:
+  push:
+    branches: [rebuild-kito]
+    paths: ['.github/workflows/rebuild-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch standard template
+        run: git clone --depth 1 https://github.com/Freebielife/TON-Observatory-Template.git "$RUNNER_TEMP/template"
+      - name: Verify template
+        run: |
+          cd "$RUNNER_TEMP/template"
+          python -m pip install -r requirements.txt
+          python -m scripts.check_reference
+          python -m unittest discover -s tests -t . -p 'test_*.py'
