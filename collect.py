@@ -12,6 +12,7 @@ import badges
 import domains
 import observatory
 import pools
+import supply
 import trades
 import trade_history
 
@@ -50,10 +51,11 @@ def refresh():
     snapshot = json.loads(DATA.read_text()) if DATA.exists() else {"schema": 1, "token": assets.MASTER}
     errors = []
     project_updated = False
-    for key, read in (("pools", pools.collect),):
+    for key, read in (("pools", pools.collect), ("staking", supply.staking),
+                      ("vesting", lambda now, prior: supply.vesting(now))):
         if now - snapshot.get(key, {}).get("asOf", 0) >= PROJECT_DATA_INTERVAL:
             try:
-                snapshot[key] = read(now)
+                snapshot[key] = read(now, snapshot.get(key))
                 project_updated = True
             except Exception as error:
                 errors.append(key)
