@@ -50,9 +50,9 @@ def refresh() -> dict:
 
     def stage(key, read, *, interval=0):
         prior = snap.get(key, {})
-        snap.setdefault("refreshStatus", {})[key] = {"attemptedAt": now, "ok": None}
         if prior and now - int(prior.get("asOf", 0)) < interval:
             return
+        snap.setdefault("refreshStatus", {})[key] = {"attemptedAt": now, "ok": None}
         try:
             result = read(prior)
             if not isinstance(result, dict) or int(result.get("asOf", 0)) <= 0:
@@ -69,7 +69,7 @@ def refresh() -> dict:
                 errors.discard(key)
             snap["updated"] = int(time.time())
             snap["errors"] = sorted(errors)
-            snap["refreshStatus"][key].update(ok=key not in errors, lastSuccess=result["asOf"])
+            snap["refreshStatus"][key].update(ok=key not in errors, lastSuccess=result["asOf"], partial=bool(result.get("failed") or result.get("unresolved")))
             save(snap)
             print(key, "SAVED", flush=True)
         except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
@@ -90,9 +90,10 @@ def refresh() -> dict:
         return {"asOf": now, "since": min(int(previous.get("since", covered)), covered),
                 "rows": rows}
 
-    stage("burns", collect_burns, interval=1800)
+    stage("burns", collect_burns, interval=24*3600)
     stage("zeroBurns", lambda previous: observatory.zero_burns(previous, now),
-          interval=6*3600)
+          interval=0 if "since" not in snap.get("zeroBurns",{}) else 24*3600)
+    stage("pools", lambda prior: pools.collect(now, prior), interval=0 if "unresolved" not in snap.get("pools",{}) else 24*3600)
     stage("trades", lambda previous: trades.collect(previous, now - trade_history.YEAR,
                                                       now, max_pages=35))
     if trade_history.refresh(snap, now, page_budget=20, save=save):
@@ -103,14 +104,13 @@ def refresh() -> dict:
     save(snap)
     stage("rates", lambda _: {"asOf": now, "rows": trades.rates()},
           interval=6*3600)
-    stage("pools", lambda prior: pools.collect(now, prior), interval=24*3600)
     stage("staking", lambda prior: supply.staking(now, prior), interval=24*3600)
     stage("vesting", lambda _: supply.vesting(now), interval=24*3600)
     # Deep account metadata is verified slowly across many refreshes; a large
     # balance alone must never be used to assert a named service.
     stage("identity", lambda _: observatory.identity(snap, now, budget=6, pace=0.2))
     stage("badges", lambda previous: {**badges.refresh(previous, now), "asOf": now},
-          interval=1800)
+          interval=0 if any(k not in {"bluenft","blueNft","socool"} and not v.get("retired") for k,v in snap.get("badges",{}).get("sources",{}).items()) else 1800)
     stage("domains", lambda _: domains.enrich(snap, now), interval=1800)
     stage("fragmentNumbers", lambda _: badges.refresh_fragment_numbers(snap, now),
           interval=1800)

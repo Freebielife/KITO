@@ -6,7 +6,7 @@ import os
 import re
 from pathlib import Path
 
-VERSION = "1.3.0"
+VERSION = "2.0.0"
 DEFAULT_MAX_HTML_BYTES = 2_500_000
 
 
@@ -106,6 +106,9 @@ def decorate_snapshot(snapshot, project):
 _decorate = decorate_snapshot
 def decorate_snapshot(snapshot, project):
     _decorate(snapshot, project)
+    if snapshot.get("pools"):
+        from pools import seed_crosscheck
+        snapshot["pools"] = seed_crosscheck(snapshot["pools"])
     for section, key in (("holders", "holders"), ("trades", "rows"), ("burns", "rows"), ("zeroBurns", "rows")):
         for row in snapshot.get(section, {}).get(key, []):
             if "tokenAmount" in row:
@@ -116,10 +119,22 @@ def decorate_snapshot(snapshot, project):
             row.update(sub=source["wallets"].get(wallet, []), subAt=source["asOf"])
 
 
+def prune_badges(snapshot, project=None):
+    allowed = {"bluenft", "blueNft", "socool"}
+    section = snapshot.get("badges", {})
+    if "sources" in section:
+        section["sources"] = {k:v for k,v in section["sources"].items() if k in allowed}
+        section["failed"] = [k for k in section.get("failed", []) if k in allowed]
+
+
 def embedded_snapshot(snapshot):
     """Offline fallback: recent verified rows, with honest coverage; full JSON stays online."""
     import copy
     result = copy.deepcopy(snapshot)
+    prune_badges(result)
+    if result.get("pools"):
+        from pools import seed_crosscheck
+        result["pools"] = seed_crosscheck(result["pools"])
     trades = result.get("trades")
     if trades and trades.get("rows"):
         rows = trades["rows"]

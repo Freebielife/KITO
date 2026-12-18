@@ -841,3 +841,30 @@ html[lang="ru"] .tradeLabelEn,html[lang="en"] .tradeLabelRu{display:none}
 .brand-project .flagFace{animation:kitoFlag 2.8s ease-in-out infinite alternate}
 @keyframes kitoFlag{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 @media(prefers-reduced-motion:reduce){.brand-project .flagFace{animation:none}}
+
+/* KITO v2.0: badge guide and totals; intentionally does not touch hero or page background. */
+#wallets .badgeLegend{padding:12px 14px;border-radius:16px;border-color:#504764;background:#152235}
+#wallets .badgeLegend summary{display:flex;align-items:center;gap:9px;font-size:15px;line-height:1.4;min-height:36px;font-weight:750}
+#wallets .badgeLegend summary::after{content:'⌄';margin-left:auto;color:#c6b6e5;font-size:20px;transition:transform .2s}
+#wallets .badgeLegend[open] summary::after{transform:rotate(180deg)}
+#wallets .badgeLegend dl{grid-template-columns:minmax(90px, .8fr) minmax(0, 1.5fr);gap:0 12px;align-items:center;margin:10px 0 0}
+#wallets .badgeLegend dt,#wallets .badgeLegend dd{font-size:13px;line-height:1.55;padding:11px 0;border-top:1px solid #ffffff12;min-width:0;overflow-wrap:anywhere}
+#wallets .badgeLegend dt{font-weight:750;color:#f0e7fa;flex-wrap:wrap}
+#wallets .badgeLegend dd{color:#c4cfdf}
+.projectBadge.customBadge[data-badge-id="socool"],#wallets .badgeLegend [data-project-badge="socool"] .badgePreview{background:linear-gradient(120deg,#292042,#49315c);border:1px solid #b69bde;box-shadow:0 0 9px #b69bde28;color:#f3e9ff}
+.socoolMedallion{border-radius:50%!important;outline:1px solid #d2a9ff;box-shadow:0 0 7px #c696ee80;object-fit:contain;animation:customBadgeFloat 2.8s ease-in-out infinite alternate}
+.burnedPanel{border-color:#ad764c;background:linear-gradient(115deg,#392c2b,#222b35 80%)}
+.burnedPanel h2{color:#ffe0bf}
+.burnedRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:center;padding:12px 0;border-top:1px solid #ffffff16;min-width:0}
+.burnedLabel{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.burnedValue{text-align:right;min-width:0;display:grid;gap:4px}
+.burnedValue strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-size:15px;line-height:1.4}
+.burnedValue .brandGlyph{display:inline-flex;vertical-align:middle;width:20px;height:20px;min-width:20px}
+.burnedValue small{color:#e0c7ad}
+.burnedRow.total{color:#ffd9ad;border-top-color:#ad764c}.burnedRow.total strong{font-size:18px;font-weight:800}
+#burnedStatus{line-height:1.5;margin-bottom:0}
+#nav a[href="#burned"]::before,#burnedTitle::before{--icon:var(--old-093)}
+@media(max-width:380px){#wallets .badgeLegend{padding:10px}#wallets .badgeLegend dl{grid-template-columns:minmax(80px,.9fr) minmax(0,1.5fr);gap:0 9px}#wallets .badgeLegend dt,#wallets .badgeLegend dd{font-size:12px}.burnedRow{gap:8px}.burnedLabel{font-size:12px}.burnedValue strong{font-size:13px}.burnedRow.total strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.socoolMedallion,#wallets .badgeLegend summary::after{animation:none!important;transition:none}}
+
+.old039{--icon:var(--old-039)}.old093{--icon:var(--old-093)}

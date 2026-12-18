@@ -25,13 +25,14 @@
   "primary_pool": "EQDBJK9IVV2MLjHxpsSj4DOuybmwnO0QjUTIoQVpdfgXb4qQ",
   "links": {
     "telegram": "https://t.me/KitoCommunity",
-    "website": "https://linktr.ee/kito_ton"
+    "website": "https://linktr.ee/kito_ton",
+    "mint_subdomains": "https://t.me/KitoSoCoolBot"
   },
   "services": {
     "UQD4uGNdB4a3f52mYOZf0x1nCmdd1DAvrLppL0a1cetTYCQx": "Binance",
     "EQDPfqI17W9lF-3OmAJu92GOn22BoTMdTmW6cY4s0V-ArRRY": "Bybit"
   },
-  "engine_version": "1.3.0",
+  "engine_version": "2.0.0",
   "discovery": {
     "checkedAt": 1795898056,
     "sources": [
@@ -54,19 +55,6 @@
   "flag_catalog_key": "kito",
   "badges": [
     {
-      "id": "author",
-      "label": "Author NFT",
-      "description_ru": "NFT автора",
-      "description_en": "Author NFT ownership",
-      "criteria": [
-        {
-          "type": "nft_collection",
-          "collection": "EQAhaFPX9zIBVYe_vfy3dudCkxJDjSoMjj59KndtHKcqo3iy"
-        }
-      ],
-      "color": "#76bfff"
-    },
-    {
       "id": "bluenft",
       "label": "🔵 NFT",
       "description_ru": "NFT синей коллекции",
@@ -81,112 +69,6 @@
       "icon_file": "web/badges/bluenft.webp"
     },
     {
-      "id": "jvault",
-      "label": "JVault",
-      "description_ru": "От 500 000 LUDOMAN в JVault, включая заявки на вывод",
-      "description_en": "500,000+ LUDOMAN in JVault, including pending withdrawals",
-      "criteria": [
-        {
-          "type": "jvault_position",
-          "pool": "EQANDE3kcYMMSkumPIuj0BWLi2kTTRXng6FSYrvRbEpUv877",
-          "min_balance": 500000,
-          "token": "LUDOMAN"
-        }
-      ],
-      "color": "#76bfff",
-      "icon_file": "web/badges/jvault.webp",
-      "url": "https://jvault.xyz/staking/v2/stake/LUDOMAN"
-    },
-    {
-      "id": "vnuk",
-      "label": "VNUK",
-      "description_ru": "VNUK или NFT",
-      "description_en": "VNUK balance or NFT",
-      "criteria": [
-        {
-          "type": "jetton_min",
-          "master": "EQCp6hbevSAM9G2WxeZDp0Mte6MPTUJouZrCNIeWHnhlOZZA",
-          "min_balance": 200000,
-          "inclusive": false
-        },
-        {
-          "type": "nft_collection",
-          "collection": "EQBHe9CCEGOW6xpnLEqUx3bJ3lYgaCXmlokE5xPckXtY3f4X"
-        }
-      ],
-      "color": "#76bfff",
-      "icon_file": "web/badges/vnuk.webp",
-      "url": "https://t.me/mRvnukICHlife"
-    },
-    {
-      "id": "joystick",
-      "label": "Joystick",
-      "description_ru": "JSI или NFT",
-      "description_en": "JSI balance or NFT",
-      "criteria": [
-        {
-          "type": "jetton_min",
-          "master": "EQBJpyjYjsZ5xhqClAgaSqVHlgFtsJvclU-93Ah-LequH5uC",
-          "min_balance": 200000
-        },
-        {
-          "type": "nft_collection",
-          "collection": "EQCZIvCtiPmacSrvOUvsJE7P5si6letm0Bo0EYMl5c5F-cbQ"
-        }
-      ],
-      "color": "#76bfff",
-      "icon_file": "web/badges/joystick.webp",
-      "url": "https://t.me/joystickpro"
-    },
-    {
-      "id": "phoenix",
-      "label": "Phoenix",
-      "description_ru": "От 200 000 PHX",
-      "description_en": "200,000+ PHX",
-      "criteria": [
-        {
-          "type": "jetton_min",
-          "master": "EQABtSLSzrAOISWPfIjBl2VmeStkM1eHaPrUxRTj8mY-9h43",
-          "min_balance": 200000
-        }
-      ],
-      "color": "#76bfff",
-      "icon_file": "web/badges/phoenix.webp",
-      "url": "https://t.me/PHXPW"
-    },
-    {
-      "id": "arni",
-      "label": "ARNI",
-      "description_ru": "Более 50 000 ARNI",
-      "description_en": "Over 50,000 ARNI",
-      "criteria": [
-        {
-          "type": "jetton_min",
-          "master": "EQAZzZzhBdrPwxFVQHWlMHbDY_eOk3LeUPr07VWdX4B0193M",
-          "min_balance": 50000,
-          "inclusive": false
-        }
-      ],
-      "color": "#76bfff",
-      "icon_file": "web/badges/arni.webp",
-      "url": "https://t.me/TonArnold"
-    },
-    {
-      "id": "napiwas",
-      "label": "🍺 NAPIWAS",
-      "description_ru": "От 1 000 000 NAPIWAS",
-      "description_en": "1,000,000+ NAPIWAS",
-      "criteria": [
-        {
-          "type": "jetton_min",
-          "master": "EQDOCUp_pDBvOmGRyEDE2bnCl2cjGmAWjPsTWRt_veSsfGSn",
-          "min_balance": 1000000
-        }
-      ],
-      "color": "#76bfff",
-      "url": "https://t.me/NAPIWASofficial"
-    },
-    {
       "id": "socool",
       "label": ".socool.ton",
       "description_ru": "Владение NFT субдомена socool.ton",
@@ -198,7 +80,8 @@
         }
       ],
       "color": "#a887c2",
-      "url": "https://t.me/kitosocoolbot?startapp=ref_1147836539"
+      "url": "https://t.me/KitoSoCoolBot",
+      "icon_file": "web/project-logo.webp"
     }
   ],
   "service_provenance": {
