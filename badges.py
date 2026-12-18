@@ -9,7 +9,7 @@ from domains import pages, owned, check_queue
 ZERO = "0:" + "0" * 64
 FRAGMENT_NUMBERS = "0:0e41dc1dc3c9067ed24248580e12b3359818d83dee0304fabcf80845eafafdb2"
 
-BADGE_RULES = {'author': {'criteria': [{'type': 'nft_collection', 'collection': 'EQAhaFPX9zIBVYe_vfy3dudCkxJDjSoMjj59KndtHKcqo3iy'}], 'match': 'any'}, 'bluenft': {'criteria': [{'type': 'nft_collection', 'collection': 'EQBmoucipH0QT_qpd361W-9zUlyFsSl1FD1GIY0AfXdpPQW8'}], 'match': 'any'}, 'vnuk': {'criteria': [{'type': 'jetton_min', 'master': 'EQCp6hbevSAM9G2WxeZDp0Mte6MPTUJouZrCNIeWHnhlOZZA', 'min_balance': 200000, 'inclusive': False}, {'type': 'nft_collection', 'collection': 'EQBHe9CCEGOW6xpnLEqUx3bJ3lYgaCXmlokE5xPckXtY3f4X'}], 'match': 'any'}, 'joystick': {'criteria': [{'type': 'jetton_min', 'master': 'EQBJpyjYjsZ5xhqClAgaSqVHlgFtsJvclU-93Ah-LequH5uC', 'min_balance': 200000}, {'type': 'nft_collection', 'collection': 'EQCZIvCtiPmacSrvOUvsJE7P5si6letm0Bo0EYMl5c5F-cbQ'}], 'match': 'any'}, 'phoenix': {'criteria': [{'type': 'jetton_min', 'master': 'EQABtSLSzrAOISWPfIjBl2VmeStkM1eHaPrUxRTj8mY-9h43', 'min_balance': 200000}], 'match': 'any'}, 'arni': {'criteria': [{'type': 'jetton_min', 'master': 'EQAZzZzhBdrPwxFVQHWlMHbDY_eOk3LeUPr07VWdX4B0193M', 'min_balance': 50000, 'inclusive': False}], 'match': 'any'}, 'napiwas': {'criteria': [{'type': 'jetton_min', 'master': 'EQDOCUp_pDBvOmGRyEDE2bnCl2cjGmAWjPsTWRt_veSsfGSn', 'min_balance': 1000000}], 'match': 'any'}}
+BADGE_RULES = {'bluenft': {'criteria': [{'type': 'nft_collection', 'collection': 'EQBmoucipH0QT_qpd361W-9zUlyFsSl1FD1GIY0AfXdpPQW8'}], 'match': 'any'}}
 
 def raw_friendly(address):
     data = base64.urlsafe_b64decode(address)
@@ -60,30 +60,6 @@ def refresh_fragment_numbers(snapshot, now):
     return {"asOf": now, "byWallet": {wallet: record for wallet, record in records.items() if record}}
 
 
-def holders(master, inclusive, threshold=200_000):
-    jetton = fetch(f"/jettons/{master}")["metadata"]
-    if jetton["address"] != raw_friendly(master):
-        raise ValueError("Wrong jetton metadata")
-    limit = threshold * 10 ** int(jetton["decimals"])
-    owners = {}
-    for offset in range(0, 9000, 100):
-        data = fetch(f"/jettons/{master}/holders?limit=100&sort_by=balance&offset={offset}")
-        rows = data["addresses"]
-        for row in rows:
-            balance = int(row["balance"])
-            if balance < limit or (balance == limit and not inclusive):
-                return owners
-            owner = raw_address(row["owner"]["address"])
-            if owner != ZERO:
-                owners[owner] = True
-        if len(rows) < 100:
-            if offset + len(rows) < data["total"]:
-                raise ValueError("Truncated jetton holder list")
-            return owners
-        time.sleep(0.6)
-    raise RuntimeError("Jetton holder pagination limit")
-
-
 def nft_owners(collection, keep_item):
     collection_raw = raw_friendly(collection)
     owners = {}
@@ -105,62 +81,6 @@ def nft_owners(collection, keep_item):
     raise RuntimeError("NFT pagination limit")
 
 from collections import defaultdict
-from urllib.parse import urlencode
-POOL = 'EQANDE3kcYMMSkumPIuj0BWLi2kTTRXng6FSYrvRbEpUv877'
-POOL_RAW = raw_friendly(POOL)
-def position(address):
-    result = fetch(f"/blockchain/accounts/{address}/methods/get_storage_data")
-    stack = result["stack"]
-    if not result["success"] or len(stack) != 15 or decode_address(stack[0]) != POOL_RAW:
-        raise ValueError("Unexpected JVault position contract")
-    return decode_address(stack[1]), int(stack[3]["num"], 16) + int(stack[7]["num"], 16)
-
-def discover(previous):
-    """Enumerate positions notified by the pool, including transfers and withdrawals."""
-    known = set(previous.get("positions", []))
-    checkpoint = int(previous.get("cursor", 0))
-    before = None
-    tip = checkpoint
-    for _ in range(100):
-        query = {"limit": 100}
-        if before is not None:
-            query["before_lt"] = before
-        rows = fetch(f"/blockchain/accounts/{POOL}/transactions?" + urlencode(query))["transactions"]
-        if not rows:
-            if checkpoint:
-                raise ValueError("JVault cursor was not reached")
-            return known, tip
-        if before is None:
-            tip = int(rows[0]["lt"])
-        for tx in rows:
-            lt = int(tx["lt"])
-            if lt == checkpoint:
-                return known, tip
-            if lt < checkpoint:
-                raise ValueError("JVault history skipped the previous cursor")
-            if tx["account"]["address"] != POOL_RAW:
-                raise ValueError("Unexpected JVault transaction account")
-            if tx["success"] and not tx["aborted"]:
-                for message in tx["out_msgs"]:
-                    if message.get("op_code") == "0xae9307ce":
-                        known.add(raw_address(message["destination"]["address"]))
-        before = int(rows[-1]["lt"])
-        if len(rows) < 100:
-            if checkpoint:
-                raise ValueError("JVault cursor was not reached")
-            return known, tip
-        time.sleep(0.6)
-    raise RuntimeError("JVault history pagination limit")
-
-def stake(previous):
-    addresses, cursor = discover(previous)
-    totals = defaultdict(int)
-    for address in sorted(addresses):
-        time.sleep(1.1)
-        owner, total = position(address)
-        totals[owner] += total
-    qualifying = {owner: True for owner, amount in totals.items() if amount >= 500_000 * 10**9}
-    return {"wallets": qualifying, "positions": sorted(addresses), "cursor": str(cursor)}
 
 SOCOOL = "0:c66b350a646c1b7f6d2dc6c188e4562e224766c619ac667f1eaa18c12e6e5a7a"
 SUB = re.compile(r"[a-z0-9_-]+\.socool\.ton")
@@ -177,7 +97,7 @@ def subdomains():
 
 def refresh(previous, now):
     old = previous.get("sources", {})
-    sources = dict(old)
+    sources = {key: old[key] for key in ("bluenft", "socool") if key in old}
     failed = []
     def stage(key, read):
         last = sources.get(key, {})
@@ -189,28 +109,13 @@ def refresh(previous, now):
             failed.append(key)
             print("Badge source unavailable:", key, type(error).__name__, flush=True)
 
-    for key, spec in BADGE_RULES.items():
-        def collect(_last, key=key, spec=spec):
-            maps = []
-            for criterion in spec["criteria"]:
-                if criterion["type"] == "jetton_min":
-                    maps.append(holders(criterion["master"], criterion.get("inclusive", True), criterion["min_balance"]))
-                elif criterion["type"] == "nft_collection":
-                    maps.append(nft_owners(criterion["collection"], key == "author"))
-                else:
-                    raise ValueError("Unsupported KITO badge rule")
-            if key == "author":
-                return {"wallets": maps[0]}
-            combined = {w: True for m in maps for w in m}
-            return {"wallets": combined, **({"nftWallets": maps[1]} if len(maps) > 1 else {})}
-        stage(key, collect)
-    stage("jvault", stake)
+    stage("bluenft", lambda _: {"wallets": nft_owners(BADGE_RULES["bluenft"]["criteria"][0]["collection"], False)})
     stage("socool", lambda _: {"wallets": {w: sorted(names) for w, names in subdomains().items()}})
-    # Compatibility with the old published KITO HTML until its replacement is uploaded.
-    for current, legacy in (("jvault", "staking"), ("bluenft", "blueNft")):
-        if current in sources:
-            sources[legacy] = sources[current]
-    for key in ("vnuk", "joystick"):
-        if key in sources and "nftWallets" in sources[key]:
-            sources[key+"Nft"] = {"asOf": sources[key]["asOf"], "wallets": sources[key]["nftWallets"]}
+    # Preserve only the Blue NFT alias for older published clients.
+    if "bluenft" in sources:
+        sources["blueNft"] = sources["bluenft"]
+    # Tombstones let previously deployed HTML continue accepting the live JSON;
+    # no old badge owners are stored or queried.
+    for key in ("author", "jvault", "staking", "vnuk", "vnukNft", "joystick", "joystickNft", "phoenix", "arni", "napiwas"):
+        sources[key] = {"asOf": now, "wallets": {}, "retired": True}
     return {"sources": sources, "failed": failed}

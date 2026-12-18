@@ -2,7 +2,7 @@
 const MASTER="EQCSLLVQ8qdhEqZUKaiKU7F6sVfnNPmQ4FsCpCo8olo795LP";
 const texts = {
   "ru": {
-    "navLiquidity":"Торговые пулы","navSupply":"Заморозка и стейкинг","filterButton":"Фильтр", "filterByBadges":"Метки кошельков", "filterReset":"Сбросить",
+    "mintSubdomains":"Минт субдоменов", "navLiquidity":"Торговые пулы","navSupply":"Заморозка и стейкинг","filterButton":"Фильтр", "filterByBadges":"Метки кошельков", "filterReset":"Сбросить",
     "filterHint":"При выборе нескольких меток показываются кошельки, имеющие все выбранные метки.",
     "filterSearchPlaceholder":"Найти метку…",
     "volumeTitle": "Объём сделок",
@@ -25,18 +25,11 @@ const texts = {
     "rankLost": "Снижение на",
     "badgeLegend": "О метках",
     "noLargeTrades": "Сделок по этим условиям нет.",
-    "badgeStaking": "",
-    "badgeAuthor": "",
-    "badgeVnuk": "",
-    "badgeBlue": "",
     "badgeFragment": "Владелец NFT анонимного номера Fragment",
     "badgeOg": "Более пяти лет с первой активации кошелька.",
     "badgeBurn": "Сожжено от 1 000 токенов проекта, включая переводы на нулевой адрес.",
-    "badgeArni": "",
-    "badgeNapiwas": "",
     "badgeDnsLinked": "Привязан в TON DNS",
     "badgeDigits": "Четырёхзначный .ton-домен в кошельке или подтверждённая привязка в TON DNS.",
-    "badgeSub": "",
     "blueCollection":"","activated":"Активация","burnBadge":"Сожжено от 1 000 токенов","toZero":"На нулевой адрес","operationDetails":"Подробности операции","supplyTitle":"Заморозка и стейкинг","supplyFrozen":"Заморожено","supplyFrozenHint":"","supplyStaked":"Стейкинг","supplyStakedHint":"","supplyUsdHint":"Оценка по последней доступной сделке и TON/USD",
     "intro": "Сделки, держатели и сжигания $KITO в сети TON.",
     "swap": "Обмен на STON.fi",
@@ -112,7 +105,7 @@ const texts = {
     "noneTagged": "Среди проверенных адресов для этого фильтра записей нет."
   },
   "en": {
-    "navLiquidity":"Trading pools","navSupply":"Locks and staking","filterButton":"Filter", "filterByBadges":"Wallet badges", "filterReset":"Reset",
+    "mintSubdomains":"Mint subdomains", "navLiquidity":"Trading pools","navSupply":"Locks and staking","filterButton":"Filter", "filterByBadges":"Wallet badges", "filterReset":"Reset",
     "filterHint":"Selecting multiple badges shows wallets that have all selected badges.",
     "filterSearchPlaceholder":"Search badges…",
     "volumeTitle": "Trade volume",
@@ -135,18 +128,11 @@ const texts = {
     "rankLost": "Places lost:",
     "badgeLegend": "Badge guide",
     "noLargeTrades": "No trades match these filters.",
-    "badgeStaking": "",
-    "badgeAuthor": "",
-    "badgeVnuk": "",
-    "badgeBlue": "",
     "badgeFragment": "Owns a Fragment anonymous number NFT",
     "badgeOg": "Over five years since the wallet was first activated.",
     "badgeBurn": "At least 1,000 project tokens burned, including transfers to the zero address.",
-    "badgeArni": "",
-    "badgeNapiwas": "",
     "badgeDnsLinked": "Linked in TON DNS",
     "badgeDigits": "A four-digit .ton domain owned by the wallet or verified as linked in TON DNS.",
-    "badgeSub": "",
     "blueCollection":"","activated":"Activated","burnBadge":"Burned at least 1,000 tokens","toZero":"Transfer to zero address","operationDetails":"Transaction details","supplyTitle":"Frozen and staking","supplyFrozen":"Frozen","supplyFrozenHint":"","supplyStaked":"Staking","supplyStakedHint":"","supplyUsdHint":"Estimate from latest available trade and TON/USD",
     "intro": "Trades, holders and $KITO burns on TON.",
     "swap": "Swap on STON.fi",
@@ -289,7 +275,7 @@ function hasDomainBadge(wallet){
   return Boolean(linkedDomain(wallet)||numericDomains(wallet).names.length);
 }
 
-const customBadgeDefs=[{"id":"author","label":"Author NFT","description_ru":"NFT автора","description_en":"Author NFT ownership","color":"#76bfff"},{"id":"bluenft","label":"🔵 NFT","description_ru":"NFT синей коллекции","description_en":"Blue collection NFT","color":"#76bfff"},{"id":"jvault","label":"JVault","description_ru":"От 500 000 LUDOMAN в JVault, включая заявки на вывод","description_en":"500,000+ LUDOMAN in JVault, including pending withdrawals","url":"https://jvault.xyz/staking/v2/stake/LUDOMAN","color":"#76bfff"},{"id":"vnuk","label":"VNUK","description_ru":"VNUK или NFT","description_en":"VNUK balance or NFT","url":"https://t.me/mRvnukICHlife","color":"#76bfff"},{"id":"joystick","label":"Joystick","description_ru":"JSI или NFT","description_en":"JSI balance or NFT","url":"https://t.me/joystickpro","color":"#76bfff"},{"id":"phoenix","label":"Phoenix","description_ru":"От 200 000 PHX","description_en":"200,000+ PHX","url":"https://t.me/PHXPW","color":"#76bfff"},{"id":"arni","label":"ARNI","description_ru":"Более 50 000 ARNI","description_en":"Over 50,000 ARNI","url":"https://t.me/TonArnold","color":"#76bfff"},{"id":"napiwas","label":"🍺 NAPIWAS","description_ru":"От 1 000 000 NAPIWAS","description_en":"1,000,000+ NAPIWAS","url":"https://t.me/NAPIWASofficial","color":"#76bfff"},{"id":"socool","label":".socool.ton","description_ru":"Владение NFT субдомена socool.ton","description_en":"Ownership of a socool.ton subdomain NFT","url":"https://t.me/kitosocoolbot?startapp=ref_1147836539","color":"#a887c2"}];
+const customBadgeDefs=[{"id":"bluenft","label":"🔵 NFT","description_ru":"NFT синей коллекции","description_en":"Blue collection NFT","color":"#76bfff"},{"id":"socool","label":".socool.ton","description_ru":"Владение NFT субдомена socool.ton","description_en":"Ownership of a socool.ton subdomain NFT","color":"#a887c2","url":"https://t.me/KitoSoCoolBot"}];
 const fragmentCollection="0:0e41dc1dc3c9067ed24248580e12b3359818d83dee0304fabcf80845eafafdb2";
 
 
@@ -324,7 +310,6 @@ function appendProjectBadges(wrapper,wallet,verifiedDomain,ownsFragment){
     if(!proof || proof.asOf<Date.now()/1000-24*3600 || !proof.wallets?.[wallet])continue;
     const value=proof.wallets[wallet];
     let target=definition.url;
-    if(definition.id==="author"&&typeof value==="string")target="https://getgems.io/collection/EQAhaFPX9zIBVYe_vfy3dudCkxJDjSoMjj59KndtHKcqo3iy/"+explorerAddress(value,true);
     const badge=target?link(target,""):el("span");
     const label=definition.id==="socool"&&Array.isArray(value)&&value.length?value[0].replace(/\.socool\.ton$/,"")+(value.length>1?" +"+(value.length-1):""):definition.label;
     badge.dataset.badgeId=definition.id;
@@ -721,7 +706,7 @@ function stats(){
 function row(first,sub,value,last){const a=el("div"),b=el("div"),d=el("div",undefined,"row");a.append(first,sub);b.append(value,last);d.append(a,b);return d}
 
 /* Shared badge definitions: the same keys drive labels, filters and future observatories. */
-const badgeFilterDefs=[["og","OG"],["fragmentNumber","+888"],["digits","0000.ton"],["burner","Burn"],["author","Author NFT"],["bluenft","🔵 NFT"],["jvault","JVault"],["vnuk","VNUK"],["joystick","Joystick"],["phoenix","Phoenix"],["arni","ARNI"],["napiwas","🍺 NAPIWAS"],["socool",".socool.ton"]];
+const badgeFilterDefs=[["og","OG"],["fragmentNumber","+888"],["digits","0000.ton"],["burner","Burn"],["bluenft","🔵 NFT"],["socool",".socool.ton"]];
 const selectedBadgeFilters=new Set();
 function hasWalletBadge(wallet,key){
  if(key==="digits")return numericDomains(wallet).names.length>0;
@@ -740,7 +725,7 @@ function hasWalletBadge(wallet,key){
  if(key==="burner")return (burnTotals?.get(wallet)||0n)>=1000n*10n**9n;
  const sources=snapshot.badges?.sources;
  const valid=k=>sources?.[k]?.asOf>=Date.now()/1000-24*3600&&Boolean(sources[k].wallets?.[wallet]);
- return valid(key)||((key==="vnuk"||key==="joystick")&&valid(key+"Nft"));
+ return valid(key);
 }
 function renderBadgeFilterList(){
  const list=$("badgeFilterList");
@@ -943,7 +928,7 @@ function markFromLink(anchor){
  if(host.includes("jvault"))return"jvault";
  if(host.includes("getgems"))return"getgems";
  if(host.includes("fragment.com"))return"fragment";
- if(host==="linktr.ee")return"project";
+ if(host==="linktr.ee")return null;
  return null;
 }
 function decorateBrandLinks(){
@@ -955,14 +940,8 @@ function decorateBrandLinks(){
    if(item.querySelector(".projectBadge"))continue;
    const key=item.dataset.badgeKey;
    const badge=el("span",undefined,"projectBadge badgePreview "+key);
-   if(key==="napiwas"){
-     const beer=el("span",undefined,"beerIcon");
-     beer.setAttribute("aria-hidden","true");
-     badge.append(beer);
-   }else{
      const icon=$("badge-icon-"+key)?.content.firstElementChild?.cloneNode(true);
      if(icon)badge.append(icon);
-   }
    badge.setAttribute("aria-hidden","true");
    item.prepend(badge);
  }
@@ -1026,6 +1005,7 @@ const configuredPools=[{"address":"EQDBJK9IVV2MLjHxpsSj4DOuybmwnO0QjUTIoQVpdfgXb
 const venueBrands = {"STON.fi":"ston", "DeDust":"dedust", "TONCO":"tonco", "Moon.cx":null};
 function poolStatus(pool) {
  const reserves=pool.reserves || [];
+ if(pool.indexDisagreement)return "unknown";
  if(pool.status==="closed")return "closed";
  if(reserves.length===2 && reserves.every(r=>r.amount===0))return "empty";
  if(pool.liquidityUsd>0 || reserves.some(r=>r.amount>0))return "active";
@@ -1046,12 +1026,16 @@ function poolCard(pool,section) {
  card.append(el("h3","KITO / "+pool.symbol),el("p",labels[status]));
  if(Number.isFinite(pool.liquidityUsd)){
    const amount=pool.liquidityUsd.toLocaleString(lang,{style:"currency",currency:"USD",maximumFractionDigits:2});
-   card.append(el("p",(ru?"Ликвидность · ":"Liquidity · ")+amount));
+   card.append(el("p",(pool.indexDisagreement?(ru?"Последняя оценка DEX · ":"Last DEX estimate · "):(ru?"Ликвидность · ":"Liquidity · "))+amount));
  }
  for(const r of pool.reserves||[])card.append(el("small",r.amount.toLocaleString(lang,{maximumSignificantDigits:7})+" "+r.symbol));
+ if(Number.isFinite(pool.volume24hUsd))card.append(el("small",(ru?"Объём за 24 ч · ":"24h volume · ")+pool.volume24hUsd.toLocaleString(lang,{style:"currency",currency:"USD",maximumFractionDigits:2})+" · "+(pool.volumeSource||pool.source||"")+(pool.volumeAsOf?" · "+stamp(pool.volumeAsOf):"")));
+ if(pool.indexDisagreement)card.append(el("small",ru?"Расхождение источников · оценка требует проверки":"Source disagreement · valuation unverified"));
  const proofTime=pool.asOf || (pool.source==="Configured verified pool" ? null : section.asOf);
- const saved=proofTime<section.asOf?(ru?"Последние известные данные · ":"Last known data · "):"";
+ const saved=proofTime<section.asOf||Date.now()/1000-proofTime>86400?(ru?"Последние известные данные · ":"Last known data · "):"";
  card.append(el("small",proofTime?saved+(pool.source||section.source||"GeckoTerminal")+" · "+stamp(proofTime):(ru?"Подтверждённый настроенный пул; ликвидность не проверена":"Configured verified pool; liquidity unchecked")));
+ if(pool.swapCheckedAt)card.append(el("small",(ru?"Пара проверена в Swap.coffee: ":"Pair checked via Swap.coffee: ")+stamp(pool.swapCheckedAt)));
+ if((section.unresolved||[]).some(a=>rawLookupAddress(a)===rawLookupAddress(pool.address)))card.append(el("small",ru?"Резервы не подтверждены при последней проверке":"Reserves unverified on last check"));
  const actions=el("div",undefined,"poolActions");
  if(pool.source==="DEX Screener" || section.source==="DEX Screener"){
    const origin="https://dexscreener.com/ton/";
@@ -1070,10 +1054,10 @@ function normalizeVenue(dex){const v=String(dex).toLowerCase();return v.includes
 function renderPools() {
  const section=snapshot.pools||{},ru=lang==="ru",container=$("discoveredPools");
  const seen=new Set((section.rows||[]).map(p=>rawLookupAddress(p.address)));
- const available=[...(section.rows||[]),...configuredPools.filter(p=>!seen.has(rawLookupAddress(p.address)))];
+ const available=[...new Map([...(section.rows||[]),...configuredPools.filter(p=>!seen.has(rawLookupAddress(p.address)))].map(p=>[rawLookupAddress(p.address),p])).values()];
  const open=new Set(Array.from(container.querySelectorAll("details[open]"),d=>d.dataset.venue));
  const groups=[];
- for(const [venue,brand] of Object.entries(venueBrands)){
+ for(const [venue,brand] of Object.entries({...venueBrands,...Object.fromEntries(available.map(p=>normalizeVenue(p.dex)).filter(v=>!Object.hasOwn(venueBrands,v)).sort().map(v=>[v,null]))})){
    const rows=available.filter(p=>normalizeVenue(p.dex)===venue && rawLookupAddress(p.address))
      .map(p=>({...p,liquidityUsd:typeof p.liquidityUsd==="string"&&p.liquidityUsd.trim()!==""&&Number.isFinite(Number(p.liquidityUsd))?Number(p.liquidityUsd):p.liquidityUsd}));
    rows.sort((a,b)=>poolOrder(a)-poolOrder(b)||(b.liquidityUsd||0)-(a.liquidityUsd||0)||a.address.localeCompare(b.address));
@@ -1088,6 +1072,7 @@ function renderPools() {
    const grid=el("div",undefined,"poolGrid");
    grid.append(...rows.map(p=>poolCard(p,section)));
    if(!rows.length)grid.append(el("p",known?(ru?"Пулы не найдены":"No pools found"):unknown));
+   if(rows.length&&!known)grid.append(el("small",ru?"Частичное покрытие":"Partial coverage"));
    if(section.venues?.[venue]?.asOf)grid.append(el("small",(ru?"Проверено ":"Checked ")+stamp(section.venues[venue].asOf)));
    details.append(title,grid);groups.push(details);
  }
@@ -1120,6 +1105,31 @@ function renderSupply(){
  }
  grid.replaceChildren(...cards);
 }
+function renderBurned(){
+ const ru=lang==="ru", con=snapshot.burns, zero=snapshot.zeroBurns;
+ const sources=[con,zero], seen=new Set();
+ const sum=part=>(part?.rows||[]).reduce((total,row)=>{if(seen.has(row.tx))return total;seen.add(row.tx);return total+tokenUnits(row.tokenAmount)},0n);
+ const c=sum(con),z=sum(zero);
+ const fullCon=Boolean(con&&con.since<=1),fullZero=Boolean(zero&&zero.since<=1);
+ const model=marketCapSeries(snapshot,day,60,"USD"), supply=Number(snapshot.holders?.totalSupply);
+ const price=model.latestCap>0&&supply>0&&model.latest?.time>=Date.now()/1000-day&&snapshot.trades?.asOf>=Date.now()/1000-day?model.latestCap/supply:null;
+ const definitions=[[ru?"Отправлено на нулевой кошелёк":"Sent to zero address",z,zero,fullZero,"039"],[ru?"Сожжено через контракт":"Burned through contract",c,con,fullCon,"093"],[ru?"Итого сожжено":"Total burned",c+z,con||zero,fullCon&&fullZero,"045"]];
+ const rows=definitions.map(([label,units,proof,full,icon],i)=>{
+  const row=el("div",undefined,"burnedRow"+(i===2?" total":"")), left=el("span",undefined,"burnedLabel");
+  const glyph=el("span",undefined,"oldIcon old"+icon);glyph.setAttribute("aria-hidden","true");left.append(glyph,el("span",label));
+  const right=el("div",undefined,"burnedValue"), amount=el("strong");
+  if(proof&&(full||units>0n)){
+   const whole=units/1000000000n, fraction=(units%1000000000n).toString().padStart(9,"0").replace(/0+$/,"");
+   const decimal=new Intl.NumberFormat(lang).formatToParts(1.1).find(x=>x.type==="decimal").value;
+   amount.append(document.createTextNode((full?"":"≥ ")+whole.toLocaleString(lang)+(fraction?decimal+fraction:"")+" KITO "),brandMarkNode("project"));
+   if(price!==null)right.append(amount,el("small","≈ "+format(Number(units)/1e9*price,2)+" USD")); else right.append(amount);
+  }else{amount.textContent=t("no");right.append(amount);}
+  row.append(left,right);return row;
+ });
+ $("burnedRows").replaceChildren(...rows);
+ const dates=sources.map(s=>s?.asOf).filter(Boolean);const partial=!(fullCon&&fullZero);
+ $("burnedStatus").textContent=[dates.length?(ru?"Проверено: ":"Checked: ")+stamp(Math.min(...dates)):t("no"),partial?(ru?"Подтверждённый минимум · неполная история":"Confirmed minimum · partial history"):"",dates.length&&Date.now()/1000-Math.min(...dates)>86400?t("delayed"):"",price===null?(ru?"Оценка USD недоступна":"USD valuation unavailable"):""].filter(Boolean).join(" · ");
+}
 function renderChartControls(){
  $("currency").setAttribute("aria-label",lang==="ru"?"Валюта капитализации":"Market cap currency");
  $("periods").setAttribute("aria-label",lang==="ru"?"Период графика":"Chart period");
@@ -1133,7 +1143,7 @@ function renderChartControls(){
 function render(){
  for(const node of document.querySelectorAll('[data-t="navMarket"],[data-t="price"],[data-t="wallets"],[data-t="summary"],[data-t="activity"],[data-t="navLiquidity"],[data-t="links"],[data-t="supplyTitle"],[data-t="navSupply"],#badgeFilterToggle,#copy,#syncStatus,#refreshData,#pools-title,.tradeActions [data-t="projectChannel"]'))node.classList.add("withOldIcon");
  document.documentElement.lang=lang;document.querySelectorAll("[data-t]").forEach(n=>n.textContent=t(n.dataset.t));for(const l of ["ru","en"]){$(l).classList.toggle("on",l===lang);$(l).setAttribute("aria-pressed",l===lang);$(l).onclick=()=>{lang=l;try{localStorage.setItem("observatory-kito-922cb550f2a7-lang",l)}catch{}render()}}
- renderChartControls();$("badgeFilterSearch").placeholder=t("filterSearchPlaceholder");$("copy").textContent=t("copy");$("contract").href="https://gram.org/jetton/"+MASTER;$("contractAddress").textContent=MASTER;updateBurnTotals();chart();stats();list();ranks();renderLookup();renderSupply();renderPools();decorateBrandLinks();renderSyncStatus()}
+ renderChartControls();$("badgeFilterSearch").placeholder=t("filterSearchPlaceholder");$("copy").textContent=t("copy");$("contract").href="https://gram.org/jetton/"+MASTER;$("contractAddress").textContent=MASTER;updateBurnTotals();chart();stats();list();ranks();renderLookup();renderSupply();renderBurned();renderPools();decorateBrandLinks();renderSyncStatus()}
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(MASTER);$("copy").textContent=t("copied")}catch{window.prompt(t("copy"),MASTER)}};
 $("walletSearchForm").onsubmit=findWallet;
 $("largeTrades").onchange=$("minTradeSize").oninput=()=>{expanded=false;list()};
@@ -1176,6 +1186,7 @@ const refresh=createSnapshotLoader({
   for(const key of ["zeroBurns","identity","fragmentNumbers","pools","vesting","staking"]){
     if(snapshot[key]&&(!next[key]||snapshot[key].asOf>next[key].asOf))next[key]=snapshot[key];
   }
+  if((snapshot.pools?.crosscheck?.checkedAt||0)>(next.pools?.crosscheck?.checkedAt||0))next.pools=snapshot.pools;
   const keys=["trades","holders","rates","methodology","burns","zeroBurns","domains","identity","badges","fragmentNumbers","pools","staking","vesting","errors"];
   const changed=new Set(keys.filter(k=>JSON.stringify(snapshot[k])!==JSON.stringify(next[k])));
   snapshot=next;
@@ -1187,6 +1198,7 @@ const refresh=createSnapshotLoader({
     list();ranks();renderLookup();
   }
   if(any("vesting","staking","holders","trades","rates","methodology","errors"))renderSupply();
+  if(any("burns","zeroBurns","holders","trades","rates"))renderBurned();
   if(any("pools")){renderPools();decorateBrandLinks();}
 
  },

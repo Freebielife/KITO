@@ -58,7 +58,7 @@ def to_zero(row):
 
 
 def zero_burns(previous, now):
-    start = max(1, previous.get("asOf", 1) - 3600)
+    start = max(1, previous.get("asOf", 1) - 3600) if "since" in previous else 1
     answers = {r["tx"]: r for r in previous.get("rows", []) if r["time"] < start}
     old = {r["tx"]: r for r in previous.get("rows", [])}
     for offset in range(0, 10000, 100):
@@ -75,7 +75,7 @@ def zero_burns(previous, now):
             if key not in old:
                 time.sleep(1)
         if len(rows) < 100:
-            return {"asOf": now, "rows": sorted(answers.values(), key=lambda r: (-r["time"], r["tx"]))}
+            return {"asOf": now, "since": min(int(previous.get("since", start)), start), "rows": sorted(answers.values(), key=lambda r: (-r["time"], r["tx"]))}
     raise RuntimeError("Zero-address pagination limit")
 
 

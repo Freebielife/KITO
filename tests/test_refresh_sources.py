@@ -15,10 +15,10 @@ class RefreshSourcesTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         file = Path(directory.name) / 'snapshot.json'
-        old_burn = {'asOf': NOW-7200, 'since': NOW-86400,
-                    'rows': [{'tx': 'old-proof', 'time': NOW-8000}]}
+        old_burn = {'asOf': NOW-90000, 'since': NOW-86400,
+                    'rows': [{'tx': 'old-proof', 'time': NOW-91000}]}
         file.write_text(json.dumps({'schema': 1, 'token': runner.assets.MASTER,
-                                   'updated': NOW-7200, 'errors': [], 'burns': old_burn}))
+                                   'updated': NOW-90000, 'errors': [], 'burns': old_burn}))
         mocks = [
             patch.object(runner, 'SNAPSHOT', file),
             patch.object(runner.time, 'time', return_value=NOW),

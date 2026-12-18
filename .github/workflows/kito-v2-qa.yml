@@ -1,0 +1,48 @@
+name: KITO v2 acceptance
+on:
+  push:
+    branches: [kito-v2-qa-20261218]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests and build
+        run: |
+          python3 -m unittest discover -s tests -p 'test_*.py'
+          node --check web/app.js
+          node --test tests/*.test.cjs
+          python3 build.py
+          python3 verify.py
+      - name: Verify mobile and offline rendering
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node tests/browser-smoke.cjs
+      - name: Daily pool live probe (no publication)
+        env:
+          SWAP_COFFEE_API_KEY: ${{ secrets.SWAP_COFFEE_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json,time,pools
+          from collections import Counter
+          s=json.load(open('data/snapshot.json'))
+          result=pools.collect(int(time.time()),s['pools'])
+          print('Pools:', dict(Counter(p['dex'] for p in result['rows'])))
+          print('Failed sources:',result['failed'])
+          print('Unresolved known contracts:',len(result['unresolved']))
+          print('Crosscheck:',result.get('crosscheck'))
+          assert result['rows'] and result['asOf'] >= s['pools']['asOf']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kito-v2-qa
+          path: |
+            index.html
+            build/report.json
+            ${{ runner.temp }}/kito-*.png
