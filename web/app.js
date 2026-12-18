@@ -1034,6 +1034,8 @@ function poolCard(pool,section) {
  const proofTime=pool.asOf || (pool.source==="Configured verified pool" ? null : section.asOf);
  const saved=proofTime<section.asOf||Date.now()/1000-proofTime>86400?(ru?"Последние известные данные · ":"Last known data · "):"";
  card.append(el("small",proofTime?saved+(pool.source||section.source||"GeckoTerminal")+" · "+stamp(proofTime):(ru?"Подтверждённый настроенный пул; ликвидность не проверена":"Configured verified pool; liquidity unchecked")));
+ if(pool.swapCheckedAt)card.append(el("small",(ru?"Пара проверена в Swap.coffee: ":"Pair checked via Swap.coffee: ")+stamp(pool.swapCheckedAt)));
+ if((section.unresolved||[]).some(a=>rawLookupAddress(a)===rawLookupAddress(pool.address)))card.append(el("small",ru?"Резервы не подтверждены при последней проверке":"Reserves unverified on last check"));
  const actions=el("div",undefined,"poolActions");
  if(pool.source==="DEX Screener" || section.source==="DEX Screener"){
    const origin="https://dexscreener.com/ton/";

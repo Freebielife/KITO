@@ -237,6 +237,13 @@ def collect(now, previous=None, master=MASTER):
         old = rows[key]
         if canonical_address(old["token"]) != canonical_address(pool["token"]):
             missing.append(pool["address"]); continue
+        if pool.get("liquidityUsd") is None and old.get("liquidityUsd") is not None:
+            # A pair identity alone cannot replace its previous reserve valuation.
+            missing.append(pool["address"])
+            rows[key] = {**old, "pairCheckedAt": now}
+            if "volume24hUsd" in pool:
+                rows[key].update(volume24hUsd=pool["volume24hUsd"],volumeAsOf=now,volumeSource="DEX Screener")
+            continue
         rows[key] = {**old, **pool, "asOf": now, "source": "DEX Screener"}
         if "volume24hUsd" in pool: rows[key]["volumeAsOf"] = now
     section = {**previous,"asOf":now if successes or resolved else previous.get("asOf",0),"rows":list(rows.values()),"venues":groups,"failed":failed,"unresolved":missing}
